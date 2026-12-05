@@ -1,0 +1,1867 @@
+:root {
+  --bg-deep: #0b1026;
+  --bg-nebula: #1d154a;
+  --bg-card: rgba(255, 255, 255, 0.12);
+  --border-glow: rgba(255, 255, 255, 0.28);
+  --accent-gold: #ffd447;
+  --accent-orange: #ff8a3d;
+  --accent-pink: #ff66a3;
+  --accent-cyan: #47e5ff;
+  --accent-green: #4ee889;
+  --accent-purple: #b57bff;
+  --text-light: #ffffff;
+  --text-soft: #dce4ff;
+  --shadow-chunky: 0 8px 0 rgba(8, 12, 34, 0.45);
+  --font-kids: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-kids);
+  background: radial-gradient(circle at 50% 35%, #23195c 0%, #11153a 55%, #080b1f 100%);
+  color: var(--text-light);
+  touch-action: manipulation;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: scale(0.94);
+}
+
+/* 背景星空与特效画布 */
+#starfield-canvas,
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#starfield-canvas {
+  z-index: 1;
+}
+
+#fx-canvas {
+  z-index: 90;
+  pointer-events: none;
+}
+
+/* ================= 科技馆/手机迎宾吸引屏 ================= */
+.attract-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  background: radial-gradient(circle at 50% 40%, rgba(44, 28, 110, 0.92), rgba(9, 13, 36, 0.96));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.attract-screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.attract-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.floating-planet {
+  position: absolute;
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.floating-planet.p-saturn {
+  width: clamp(110px, 18vw, 240px);
+  top: max(6%, calc(12px + var(--safe-top)));
+  left: 5%;
+}
+
+.floating-planet.p-earth {
+  width: clamp(96px, 15vw, 200px);
+  bottom: max(8%, calc(16px + var(--safe-bottom)));
+  right: 6%;
+  animation-delay: -2.5s;
+}
+
+.floating-rocket {
+  position: absolute;
+  width: clamp(86px, 13vw, 180px);
+  top: max(8%, calc(16px + var(--safe-top)));
+  right: 8%;
+  animation: rocketOrbit 7s ease-in-out infinite;
+}
+
+.attract-card {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: clamp(22px, 4vh, 48px) clamp(20px, 5vw, 64px);
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 3px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 2px 20px rgba(255, 255, 255, 0.15);
+  width: min(740px, 92vw);
+}
+
+.museum-tag {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(71, 229, 255, 0.2);
+  border: 2px solid rgba(71, 229, 255, 0.5);
+  color: #a8f3ff;
+  font-size: clamp(13px, 1.8vw, 20px);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.attract-title {
+  font-size: clamp(36px, 7.5vw, 88px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  margin-bottom: 12px;
+  text-shadow: 0 6px 0 #2b186b, 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.bounce-char {
+  display: inline-block;
+  color: var(--accent-gold);
+  animation: titleBounce 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.14s);
+}
+
+.bounce-char:nth-child(2) { color: #ff94d0; }
+.bounce-char:nth-child(3) { color: #67ebff; }
+.bounce-char:nth-child(4) { color: #8dff9e; }
+.bounce-char:nth-child(5) { color: #ffd447; }
+
+.attract-subtitle {
+  font-size: clamp(16px, 2.5vw, 30px);
+  color: var(--text-soft);
+  margin-bottom: clamp(20px, 3.5vh, 32px);
+  font-weight: 700;
+}
+
+.giant-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: clamp(15px, 2.4vh, 26px) clamp(26px, 5vw, 60px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe05d 0%, #ff9924 100%);
+  color: #2b1200;
+  font-size: clamp(20px, 3vw, 36px);
+  font-weight: 900;
+  box-shadow: 0 8px 0 #c45900, 0 16px 32px rgba(255, 153, 36, 0.5);
+  animation: pulseBtn 1.8s ease-in-out infinite;
+  transition: transform 0.15s ease;
+  max-width: 100%;
+}
+
+.giant-cta-btn.small {
+  font-size: clamp(17px, 2.1vw, 25px);
+  padding: 14px 28px;
+  box-shadow: 0 6px 0 #c45900, 0 10px 22px rgba(255, 153, 36, 0.42);
+}
+
+.cta-hand {
+  display: inline-block;
+  font-size: 1.2em;
+  animation: tapHand 1s ease-in-out infinite;
+}
+
+/* ================= 主界面框架 ================= */
+.app-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-top: max(10px, calc(8px + var(--safe-top)));
+  padding-right: max(14px, calc(12px + var(--safe-right)));
+  padding-bottom: max(10px, calc(8px + var(--safe-bottom)));
+  padding-left: max(14px, calc(12px + var(--safe-left)));
+  gap: clamp(6px, 1.2vh, 14px);
+  pointer-events: none;
+}
+
+.app-shell > * {
+  pointer-events: auto;
+}
+
+/* 顶部栏 */
+.kiosk-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 60px;
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kiosk-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff7eb3 0%, #ff4f8b 100%);
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 5px 0 #ad1f55;
+  font-size: clamp(16px, 1.9vw, 23px);
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  font-size: clamp(16px, 1.9vw, 23px);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.badge-tray {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(14, 20, 56, 0.76);
+  border: 2px solid rgba(255, 212, 71, 0.42);
+}
+
+.tray-title {
+  font-size: clamp(13px, 1.4vw, 18px);
+  font-weight: 800;
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+
+.badge-slots {
+  display: flex;
+  gap: 7px;
+}
+
+.badge-slot {
+  width: clamp(32px, 3.4vw, 44px);
+  height: clamp(32px, 3.4vw, 44px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  font-size: clamp(15px, 1.8vw, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: grayscale(1) opacity(0.35);
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.badge-slot.earned {
+  filter: none;
+  background: radial-gradient(circle, #fff3a6 0%, #ffb700 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 0 14px rgba(255, 212, 71, 0.85);
+  transform: scale(1.1);
+}
+
+.kiosk-icon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(50px, 5vw, 72px);
+  height: clamp(48px, 5.8vh, 64px);
+  padding: 5px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  font-size: clamp(16px, 1.9vw, 23px);
+}
+
+.kiosk-icon-btn .mini-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-soft);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.kiosk-icon-btn.reset-btn {
+  background: rgba(255, 118, 118, 0.22);
+  border-color: rgba(255, 150, 150, 0.45);
+}
+
+/* ================= 舞台区与大厅岛屿 ================= */
+.stage-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-heading {
+  text-align: center;
+  margin-bottom: clamp(10px, 2vh, 24px);
+  flex-shrink: 0;
+}
+
+.hub-heading h2 {
+  font-size: clamp(20px, 3.2vw, 42px);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.hub-islands {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
+  gap: clamp(10px, 1.6vw, 22px);
+  width: min(1360px, 96vw);
+  align-items: stretch;
+}
+
+.island-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(14px, 2.3vh, 26px) 12px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%);
+  border: 3.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 0 rgba(8, 12, 38, 0.5), 0 14px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+}
+
+@media (hover: hover) {
+  .island-card:hover {
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+.island-card:active {
+  transform: translateY(2px) scale(0.96);
+}
+
+.island-card.theme-solar { border-color: #ffb347; background: linear-gradient(180deg, rgba(255, 166, 43, 0.32), rgba(110, 48, 130, 0.28)); }
+.island-card.theme-daynight { border-color: #47e5ff; background: linear-gradient(180deg, rgba(71, 229, 255, 0.32), rgba(29, 78, 168, 0.28)); }
+.island-card.theme-moon { border-color: #ffe66d; background: linear-gradient(180deg, rgba(255, 230, 109, 0.3), rgba(76, 53, 150, 0.3)); }
+.island-card.theme-rocket { border-color: #ff6b9d; background: linear-gradient(180deg, rgba(255, 107, 157, 0.32), rgba(128, 36, 96, 0.28)); }
+.island-card.theme-stars { border-color: #72efdd; background: linear-gradient(180deg, rgba(114, 239, 221, 0.3), rgba(42, 64, 148, 0.3)); }
+
+.island-badge-check {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #5ef38c, #1cb854);
+  border: 3px solid #fff;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(28, 184, 84, 0.6);
+  z-index: 2;
+}
+
+.island-badge-check.show {
+  display: flex;
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.island-art {
+  width: clamp(88px, 10.5vw, 150px);
+  height: clamp(88px, 10.5vw, 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  animation: floatSlow 4.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.island-title {
+  font-size: clamp(18px, 2vw, 27px);
+  font-weight: 900;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.island-desc {
+  font-size: clamp(13px, 1.25vw, 17px);
+  color: var(--text-soft);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ================= 底部吉祥物“星宝”语音栏 ================= */
+.mascot-dock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(1100px, 96vw);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.mascot-avatar-btn {
+  flex-shrink: 0;
+  width: clamp(62px, 8vh, 92px);
+  height: clamp(62px, 8vh, 92px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6ef2ff, #3867d6);
+  border: 3.5px solid #fff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(110, 242, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.mascot-svg-wrap {
+  width: 90%;
+  height: 90%;
+}
+
+.mascot-avatar-btn.speaking {
+  animation: mascotTalk 0.45s ease-in-out infinite alternate;
+}
+
+.speech-bubble {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(10px, 1.6vh, 16px) clamp(14px, 2vw, 24px);
+  border-radius: 24px;
+  background: rgba(17, 25, 68, 0.9);
+  border: 2.5px solid rgba(110, 242, 255, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+#speech-text {
+  font-size: clamp(15px, 1.9vw, 24px);
+  font-weight: 800;
+  line-height: 1.38;
+  color: #fff;
+}
+
+.speech-wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  opacity: 0.35;
+  flex-shrink: 0;
+}
+
+.speech-wave.active {
+  opacity: 1;
+}
+
+.speech-wave span {
+  width: 4px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent-gold);
+}
+
+.speech-wave.active span {
+  animation: waveBar 0.6s ease-in-out infinite;
+}
+.speech-wave.active span:nth-child(2) { animation-delay: 0.15s; }
+.speech-wave.active span:nth-child(3) { animation-delay: 0.3s; }
+.speech-wave.active span:nth-child(4) { animation-delay: 0.45s; }
+
+/* ================= 通用展区内部样式 ================= */
+.activity-mount {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.zone-panel {
+  width: min(1360px, 98%);
+  height: 100%;
+  min-height: 0;
+  background: rgba(15, 22, 62, 0.7);
+  border: 3px solid rgba(255, 255, 255, 0.24);
+  border-radius: 32px;
+  padding: clamp(12px, 2vh, 22px) clamp(14px, 2.2vw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.zone-sub-heading {
+  font-size: clamp(19px, 2.3vw, 30px);
+  font-weight: 900;
+  text-align: center;
+}
+.zone-sub-heading.gold { color: #ffe66d; }
+.zone-sub-heading.cyan { color: #6ef2ff; }
+.zone-sub-heading.mint { color: #72efdd; text-align: left; }
+
+.zone-body-text {
+  font-size: clamp(15px, 1.7vw, 21px);
+  font-weight: 700;
+  color: #dce4ff;
+  line-height: 1.42;
+}
+.zone-body-text.center { text-align: center; color: #ffffff; }
+
+.zone-hint-text {
+  font-size: clamp(14px, 1.5vw, 19px);
+  font-weight: 700;
+  text-align: center;
+  color: #dce4ff;
+  margin-top: 6px;
+}
+
+/* --- 展区1：星球游乐园 --- */
+.solar-layout {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  gap: 12px;
+}
+
+.planet-stage {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 18px;
+  min-height: 0;
+}
+
+.planet-hero-box {
+  position: relative;
+  height: 100%;
+  min-height: 190px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.13), rgba(8, 11, 34, 0.5));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.planet-hero-svg {
+  width: clamp(140px, 23vh, 250px);
+  height: clamp(140px, 23vh, 250px);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.planet-hero-svg.boing {
+  animation: jellyBoing 0.55s ease;
+}
+
+.planet-tap-hint {
+  margin-top: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 212, 71, 0.22);
+  border: 2px solid rgba(255, 212, 71, 0.6);
+  color: #ffe98a;
+  font-size: clamp(13px, 1.5vw, 19px);
+  font-weight: 800;
+  text-align: center;
+}
+
+.planet-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(14px, 2.2vh, 24px);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.planet-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.planet-name {
+  font-size: clamp(28px, 3.8vw, 50px);
+  font-weight: 900;
+  color: var(--accent-gold);
+}
+
+.planet-nick {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(71, 229, 255, 0.22);
+  font-size: clamp(14px, 1.7vw, 21px);
+  font-weight: 800;
+  color: #9bf0ff;
+}
+
+.planet-story {
+  font-size: clamp(16px, 2vw, 24px);
+  line-height: 1.45;
+  font-weight: 700;
+  color: #f4f7ff;
+}
+
+.planet-toy-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5ef38c 0%, #1dc45b 100%);
+  color: #062b14;
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 900;
+  box-shadow: 0 6px 0 #0e7d36;
+}
+
+.planet-carousel {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(5px, 0.9vw, 12px);
+  padding: 8px;
+  border-radius: 24px;
+  background: rgba(6, 10, 30, 0.65);
+}
+
+.planet-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 3px;
+  border-radius: 16px;
+  border: 2.5px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+}
+
+.planet-thumb.active {
+  background: rgba(255, 212, 71, 0.24);
+  border-color: var(--accent-gold);
+  transform: translateY(-4px) scale(1.04);
+}
+
+.planet-thumb-icon {
+  width: clamp(34px, 4.2vw, 58px);
+  height: clamp(34px, 4.2vw, 58px);
+}
+
+.planet-thumb-label {
+  font-size: clamp(12px, 1.25vw, 16px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* --- 展区2：白天与黑夜 --- */
+.daynight-stage {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+}
+
+.dn-sky-viewport {
+  position: relative;
+  height: 100%;
+  min-height: 210px;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  transition: background 0.5s ease;
+}
+
+.dn-controls-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dn-status-pill {
+  font-size: clamp(20px, 2.7vw, 34px);
+  font-weight: 900;
+  text-align: center;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.kid-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe259 0%, #ffa751 45%, #2c3e8c 65%, #0f173d 100%);
+  border: 3px solid #fff;
+  outline: none;
+  touch-action: pan-x;
+}
+
+.kid-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 5px solid #ff9924;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+.kid-slider::-moz-range-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 5px solid #ff9924;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+.dn-quick-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.chunky-action-btn {
+  padding: 14px 12px;
+  border-radius: 20px;
+  font-size: clamp(16px, 1.9vw, 24px);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.chunky-action-btn.sun-btn {
+  background: linear-gradient(180deg, #ffe259, #ff9924);
+  color: #361900;
+}
+
+.chunky-action-btn.night-btn {
+  background: linear-gradient(180deg, #758bfd, #3b4cca);
+  color: #fff;
+}
+
+/* --- 展区3：月亮变变变 & 月球蹦蹦跳 --- */
+.moon-layout {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.moon-phase-card, .moon-jump-card {
+  border-radius: 26px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.moon-svg-hero {
+  width: clamp(128px, 21vh, 185px);
+  height: clamp(128px, 21vh, 185px);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.moon-phase-btns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.phase-btn {
+  padding: 10px 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2.5px solid transparent;
+  font-size: clamp(13px, 1.45vw, 18px);
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.phase-btn.active {
+  border-color: var(--accent-gold);
+  background: rgba(255, 212, 71, 0.25);
+}
+
+.gravity-arena {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 165px;
+  border-radius: 22px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.gravity-lane {
+  position: relative;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 24px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.gravity-lane.earth-lane {
+  background: linear-gradient(180deg, #4facfe 0%, #00c6fb 76%, #45b649 76%, #2e8b32 100%);
+}
+
+.gravity-lane.moon-lane {
+  background: linear-gradient(180deg, #0f1638 0%, #242f66 76%, #9da5b8 76%, #747d91 100%);
+}
+
+.lane-label {
+  position: absolute;
+  top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.48);
+  font-size: clamp(12px, 1.35vw, 17px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.jumper-sprite {
+  font-size: clamp(42px, 5.8vh, 66px);
+  transform: translateY(0);
+}
+
+.jumper-sprite.jump-earth {
+  animation: earthHop 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.jumper-sprite.jump-moon {
+  animation: moonFloatHop 1.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* --- 展区4：造火箭去太空 --- */
+.rocket-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+}
+
+.rocket-pad {
+  position: relative;
+  height: 100%;
+  min-height: 220px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #0b133b 0%, #1d2c6e 78%, #3c4b7d 78%, #263154 100%);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 28px;
+  overflow: hidden;
+}
+
+.countdown-banner {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  font-size: clamp(16px, 2.2vw, 28px);
+  font-weight: 900;
+  color: #ffd447;
+  z-index: 2;
+}
+
+.rocket-assembly {
+  position: relative;
+  width: clamp(115px, 15vw, 185px);
+  transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rocket-assembly.launching {
+  transform: translateY(-120vh) scale(0.85);
+}
+
+.rocket-Assembly-shake {
+  animation: padShake 0.14s infinite;
+}
+
+.rocket-builder-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.part-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.part-row-label {
+  font-size: clamp(14px, 1.65vw, 20px);
+  font-weight: 900;
+  min-width: 72px;
+  white-space: nowrap;
+}
+
+.swatch-btn {
+  flex: 1;
+  padding: 11px 6px;
+  border-radius: 15px;
+  font-size: clamp(14px, 1.55vw, 19px);
+  font-weight: 900;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+
+.swatch-btn.selected {
+  border-color: #fff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.7);
+  transform: scale(1.04);
+}
+
+.fuel-bar-wrap {
+  width: 100%;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+}
+
+.fuel-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4ee889, #ffd447, #ff5e62);
+  transition: width 0.25s ease;
+}
+
+/* --- 展区5：星空动物园（星座连线） --- */
+.stars-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+}
+
+.constellation-board {
+  position: relative;
+  height: 100%;
+  min-height: 220px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 45%, #1d2769 0%, #090e2b 100%);
+  border: 3px solid rgba(114, 239, 221, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.constellation-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.star-node-target {
+  cursor: pointer;
+}
+
+.star-pulse-ring {
+  animation: starRingPulse 1.3s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.constellation-Pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.const-cards-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.const-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 2.5px solid transparent;
+  font-size: clamp(16px, 1.9vw, 24px);
+  font-weight: 900;
+  text-align: left;
+}
+
+.const-emoji {
+  font-size: clamp(26px, 2.8vw, 34px);
+  flex-shrink: 0;
+}
+
+.const-card-btn.active {
+  background: rgba(114, 239, 221, 0.24);
+  border-color: #72efdd;
+}
+
+.const-reset-btn {
+  margin-top: 4px;
+}
+
+/* ================= 毕业庆典弹窗 ================= */
+.celebration-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  padding: 20px;
+  background: rgba(8, 11, 32, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.celebration-box {
+  text-align: center;
+  padding: clamp(24px, 4vh, 40px) clamp(20px, 4vw, 48px);
+  border-radius: 34px;
+  background: linear-gradient(180deg, #2e1f7a, #171242);
+  border: 4px solid var(--accent-gold);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  width: min(620px, 92vw);
+  animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.medal-burst {
+  font-size: clamp(60px, 10vw, 86px);
+  margin-bottom: 8px;
+  animation: titleBounce 1.6s ease-in-out infinite;
+}
+
+.celebration-box h2 {
+  font-size: clamp(24px, 4vw, 42px);
+  color: var(--accent-gold);
+  margin-bottom: 10px;
+}
+
+.celebration-box p {
+  font-size: clamp(16px, 2.2vw, 23px);
+  color: var(--text-soft);
+  margin-bottom: 22px;
+  font-weight: 700;
+}
+
+.celebration-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.secondary-kiosk-btn {
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  font-size: clamp(15px, 1.8vw, 21px);
+  font-weight: 800;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ================= 关键帧动画 ================= */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes rocketOrbit {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  50% { transform: translate(-14px, 12px) rotate(6deg); }
+}
+
+@keyframes titleBounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-12px) scale(1.05); }
+}
+
+@keyframes pulseBtn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes tapHand {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50% { transform: translateY(6px) scale(0.92) rotate(0deg); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes jellyBoing {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.16, 0.86); }
+  55% { transform: scale(0.9, 1.1); }
+  75% { transform: scale(1.04, 0.97); }
+  100% { transform: scale(1); }
+}
+
+@keyframes mascotTalk {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-5px) scale(1.05); }
+}
+
+@keyframes waveBar {
+  0%, 100% { height: 7px; }
+  50% { height: 20px; }
+}
+
+@keyframes earthHop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-42px); }
+}
+
+@keyframes moonFloatHop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-110px) rotate(-10deg); }
+  65% { transform: translateY(-98px) rotate(8deg); }
+}
+
+@keyframes padShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes starRingPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.42); opacity: 0.35; }
+}
+
+/* ===================================================================
+   响应式断点 1：平板竖屏 / 中等屏幕 (768px – 1080px)
+   =================================================================== */
+@media (max-width: 1080px) {
+  .hub-islands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .planet-carousel {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* ===================================================================
+   响应式断点 2：手机竖屏全适配 (<= 767px，覆盖 360px~430px 主流手机)
+   =================================================================== */
+@media (max-width: 767px) {
+  .app-shell {
+    padding-top: max(8px, calc(6px + var(--safe-top)));
+    padding-right: max(10px, calc(8px + var(--safe-right)));
+    padding-bottom: max(8px, calc(6px + var(--safe-bottom)));
+    padding-left: max(10px, calc(8px + var(--safe-left)));
+    gap: 8px;
+  }
+
+  /* 顶部栏自动变为清爽双行结构，绝不挤压溢出 */
+  .kiosk-topbar {
+    flex-wrap: wrap;
+    min-height: auto;
+    gap: 6px;
+  }
+
+  .topbar-left {
+    order: 1;
+  }
+
+  .topbar-right {
+    order: 2;
+    gap: 6px;
+  }
+
+  .badge-tray {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  .badge-slot {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .kiosk-pill-btn {
+    padding: 7px 14px;
+    font-size: 15px;
+    box-shadow: 0 3px 0 #ad1f55;
+    border-width: 2px;
+  }
+
+  .brand-badge {
+    padding: 6px 13px;
+    font-size: 15px;
+  }
+
+  .kiosk-icon-btn {
+    min-width: 44px;
+    height: 42px;
+    padding: 3px 6px;
+    border-radius: 13px;
+    font-size: 15px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  .kiosk-icon-btn .mini-label {
+    font-size: 10px;
+    margin-top: 0;
+  }
+
+  /* 迎宾屏适配手机竖屏 */
+  .attract-card {
+    padding: 24px 16px;
+    border-radius: 28px;
+  }
+
+  .attract-title {
+    font-size: clamp(32px, 10.5vw, 46px);
+    letter-spacing: 1px;
+  }
+
+  .giant-cta-btn {
+    width: 100%;
+    padding: 15px 18px;
+    font-size: 20px;
+  }
+
+  /* 手机大厅：2列对称网格 + 第5张横版宽卡片，一屏尽览5大展区 */
+  #hub-screen.screen.active {
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-bottom: 4px;
+  }
+
+  .hub-heading {
+    margin-bottom: 8px;
+  }
+
+  .hub-heading h2 {
+    font-size: 19px;
+  }
+
+  .hub-islands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .island-card {
+    padding: 12px 10px;
+    border-radius: 22px;
+    border-width: 3px;
+    box-shadow: 0 5px 0 rgba(8, 12, 38, 0.45), 0 8px 18px rgba(0, 0, 0, 0.3);
+  }
+
+  .island-art {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 4px;
+  }
+
+  .island-title {
+    font-size: 17px;
+    margin-bottom: 2px;
+  }
+
+  .island-desc {
+    font-size: 12px;
+  }
+
+  /* 第5张卡片横跨2列，避免2列网格右下角留白 */
+  .island-card:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 18px;
+  }
+
+  .island-card:last-child .island-art {
+    width: 62px;
+    height: 62px;
+    margin-bottom: 0;
+  }
+
+  .island-badge-check {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    top: -7px;
+    right: -6px;
+  }
+
+  /* 展区内容面板：允许顺滑纵向滚动，触控不卡顿 */
+  .zone-panel {
+    width: 100%;
+    border-radius: 22px;
+    padding: 12px;
+    gap: 10px;
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  .solar-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 10px;
+  }
+
+  .planet-stage,
+  .daynight-stage,
+  .moon-layout,
+  .rocket-layout,
+  .stars-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+    gap: 10px;
+  }
+
+  /* 展区1：手机端星球舞台紧凑排布 */
+  .planet-hero-box {
+    min-height: 150px;
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .planet-hero-svg {
+    width: 120px;
+    height: 120px;
+  }
+
+  .planet-tap-hint {
+    font-size: 12px;
+    padding: 4px 12px;
+  }
+
+  .planet-info-card {
+    padding: 12px 14px;
+    border-radius: 20px;
+    gap: 8px;
+  }
+
+  .planet-name {
+    font-size: 26px;
+  }
+
+  .planet-nick {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+
+  .planet-story {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .planet-toy-btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 16px;
+  }
+
+  .planet-carousel {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .planet-thumb {
+    padding: 5px 2px;
+    border-radius: 12px;
+  }
+
+  .planet-thumb-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .planet-thumb-label {
+    font-size: 11px;
+  }
+
+  /* 展区2：手机端昼夜交替 */
+  .dn-sky-viewport {
+    min-height: 175px;
+    aspect-ratio: 16 / 9.2;
+    padding: 6px;
+    border-radius: 20px;
+  }
+
+  .dn-controls-box {
+    padding: 12px 14px;
+    gap: 12px;
+    border-radius: 20px;
+  }
+
+  .dn-status-pill {
+    font-size: 18px;
+    padding: 8px 12px;
+  }
+
+  .kid-slider {
+    height: 28px;
+  }
+
+  .kid-slider::-webkit-slider-thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .chunky-action-btn {
+    padding: 12px 8px;
+    font-size: 15px;
+    border-radius: 16px;
+  }
+
+  /* 展区3：手机端月亮变变变 & 地月跳高 */
+  .moon-phase-card,
+  .moon-jump-card {
+    padding: 12px;
+    border-radius: 20px;
+    gap: 8px;
+  }
+
+  .moon-svg-hero {
+    width: 118px;
+    height: 118px;
+  }
+
+  .moon-phase-btns {
+    gap: 5px;
+  }
+
+  .phase-btn {
+    padding: 8px 2px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+
+  .gravity-arena {
+    min-height: 145px;
+  }
+
+  @keyframes moonFloatHop {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    45% { transform: translateY(-78px) rotate(-10deg); }
+    65% { transform: translateY(-68px) rotate(8deg); }
+  }
+
+  /* 展区4：手机端造火箭 */
+  .rocket-pad {
+    min-height: 180px;
+    height: 185px;
+    padding-bottom: 16px;
+    border-radius: 20px;
+  }
+
+  .countdown-banner {
+    font-size: 15px;
+    top: 8px;
+    left: 12px;
+  }
+
+  .rocket-assembly {
+    width: 102px;
+  }
+
+  .rocket-builder-controls {
+    gap: 8px;
+  }
+
+  .part-row {
+    padding: 7px 10px;
+    gap: 6px;
+    border-radius: 15px;
+  }
+
+  .part-row-label {
+    min-width: 60px;
+    font-size: 14px;
+  }
+
+  .swatch-btn {
+    padding: 9px 4px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  /* 展区5：手机端星座连线，3张动物按钮自动横排，一屏直接切换 */
+  .constellation-board {
+    min-height: 195px;
+    aspect-ratio: 3 / 2;
+    height: auto;
+    border-radius: 20px;
+  }
+
+  .zone-sub-heading.mint {
+    text-align: center;
+    font-size: 18px;
+  }
+
+  .const-cards-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .const-card-btn {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    padding: 8px 4px;
+    border-radius: 15px;
+    font-size: 12px;
+  }
+
+  .const-emoji {
+    font-size: 24px;
+  }
+
+  .const-label {
+    line-height: 1.2;
+  }
+
+  .const-reset-btn {
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  /* 手机底部吉祥物语音栏紧凑化 */
+  .mascot-dock {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .mascot-avatar-btn {
+    width: 52px;
+    height: 52px;
+    border-width: 2.5px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .speech-bubble {
+    padding: 8px 12px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  #speech-text {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .speech-wave {
+    height: 16px;
+    gap: 3px;
+  }
+}
+
+/* ===================================================================
+   响应式断点 3：手机横屏模式 (高度 <= 520px 横握手机，化身掌上科技馆屏)
+   =================================================================== */
+@media (max-height: 520px) and (orientation: landscape) {
+  .app-shell {
+    gap: 5px;
+    padding-top: max(6px, var(--safe-top));
+    padding-bottom: max(6px, var(--safe-bottom));
+  }
+
+  .kiosk-topbar {
+    min-height: 42px;
+    flex-wrap: nowrap;
+  }
+
+  .kiosk-pill-btn,
+  .brand-badge {
+    padding: 5px 12px;
+    font-size: 14px;
+  }
+
+  .badge-tray {
+    width: auto;
+    padding: 3px 10px;
+  }
+
+  .badge-slot {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .kiosk-icon-btn {
+    min-width: 42px;
+    height: 38px;
+    padding: 2px 6px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+
+  .kiosk-icon-btn .mini-label {
+    display: none;
+  }
+
+  .hub-heading {
+    margin-bottom: 4px;
+  }
+
+  .hub-heading h2 {
+    font-size: 17px;
+  }
+
+  .hub-islands {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .island-card,
+  .island-card:last-child {
+    grid-column: auto;
+    flex-direction: column;
+    padding: 8px 6px;
+    border-radius: 18px;
+  }
+
+  .island-art,
+  .island-card:last-child .island-art {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 3px;
+  }
+
+  .island-title {
+    font-size: 14px;
+  }
+
+  .island-desc {
+    font-size: 11px;
+  }
+
+  .zone-panel {
+    padding: 8px 12px;
+    border-radius: 18px;
+    overflow-y: auto;
+  }
+
+  .planet-stage,
+  .daynight-stage,
+  .moon-layout,
+  .rocket-layout,
+  .stars-layout {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 10px;
+  }
+
+  .planet-hero-box,
+  .dn-sky-viewport,
+  .rocket-pad,
+  .constellation-board {
+    min-height: 130px;
+  }
+
+  .planet-hero-svg,
+  .moon-svg-hero {
+    width: 96px;
+    height: 96px;
+  }
+
+  .mascot-dock {
+    gap: 8px;
+  }
+
+  .mascot-avatar-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .speech-bubble {
+    padding: 6px 12px;
+    border-radius: 14px;
+  }
+
+  #speech-text {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .attract-card {
+    padding: 14px 24px;
+    border-radius: 24px;
+  }
+
+  .attract-title {
+    font-size: 34px;
+    margin-bottom: 6px;
+  }
+
+  .attract-subtitle {
+    margin-bottom: 12px;
+    font-size: 15px;
+  }
+
+  .giant-cta-btn {
+    padding: 10px 24px;
+    font-size: 18px;
+  }
+}
