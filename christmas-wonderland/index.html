@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>圣诞奇境 · 3D 手势互动圣诞树</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Drag & Drop Global Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-overlay-inner">
+      <div class="drop-icon">🖼️</div>
+      <h2>松开即可添加照片到圣诞奇境</h2>
+      <p>支持批量拖入 JPG / PNG / WebP 图片，实时更新 3D 照片墙</p>
+    </div>
+  </div>
+
+  <!-- Opening Greeting Card Modal -->
+  <div id="greeting-modal" class="greeting-modal">
+    <div class="greeting-card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner tr"></div>
+      <div class="card-corner bl"></div>
+      <div class="card-corner br"></div>
+
+      <p class="card-kicker">THE MAGIC OF WINTER NIGHTS</p>
+      <h1 class="card-title">圣诞快乐</h1>
+      <div class="card-divider"><span>✦</span></div>
+
+      <div class="card-body">
+        <p>当冬夜的第一片雪花落下，星河点亮了这片童话奇境。</p>
+        <p>这座闪耀的圣诞树、极光下的城堡、旋转木马与摩天轮，连同每一张珍藏的照片，都是为你准备的冬日魔法。</p>
+        <p>你可以用鼠标自由漫游，也可以开启摄像头，用手势唤起星环照片、3D 心形照片墙与漫天烟花；随时点击底部「选择照片」换上属于你们的回忆。</p>
+        <p>愿你在这个冬天，被温暖与星光包围，平安喜乐，万事胜意。</p>
+      </div>
+
+      <div class="card-signature">
+        <span>— 圣诞夜的祝福</span>
+      </div>
+
+      <button id="enter-btn" class="enter-btn">
+        <span>开启圣诞奇境</span>
+        <span class="btn-arrow">▶</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main HUD (visible after entering) -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left Brand -->
+    <div class="hud-top-left">
+      <div class="brand-title">圣诞奇境</div>
+      <div class="brand-sub">WINTER WONDERLAND · 3D GESTURE</div>
+    </div>
+
+    <!-- Top Center Status Pill -->
+    <div class="hud-top-center">
+      <div class="mode-badge" id="mode-badge">
+        <span class="mode-kicker">CURRENT MODE</span>
+        <span class="mode-name" id="mode-name">星河圣诞树</span>
+      </div>
+    </div>
+
+    <!-- Top Right Quick Actions -->
+    <div class="hud-top-right">
+      <button id="top-photo-btn" class="pill-btn gold-pill" title="选择或管理3D照片墙图片">
+        <span>🖼️</span>
+        <span>自定义照片</span>
+        <span class="badge-count" id="photo-count-badge">10</span>
+      </button>
+      <button id="music-btn" class="pill-btn" title="开启/关闭圣诞音乐盒">
+        <span id="music-icon">🎵</span>
+        <span id="music-label">音乐关</span>
+      </button>
+      <button id="card-btn" class="pill-btn icon-only" title="重新查看圣诞贺卡">💌</button>
+    </div>
+
+    <!-- Bottom Right Gesture HUD -->
+    <div class="gesture-panel" id="gesture-panel">
+      <div class="gesture-header">
+        <div class="gesture-status-dot" id="gesture-dot"></div>
+        <span class="gesture-title" id="gesture-status-text">手势未开启</span>
+        <button id="gesture-collapse-btn" class="mini-icon-btn" title="展开/收起">▾</button>
+      </div>
+      <div class="gesture-body" id="gesture-body">
+        <div class="skeleton-box">
+          <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="hand-canvas" width="220" height="145"></canvas>
+          <div class="skeleton-placeholder" id="skeleton-placeholder">
+            <span>✋</span>
+            <p>点击下方「开启手势」<br/>摄像头识别手势交互</p>
+          </div>
+          <div class="detected-gesture-tag hidden" id="detected-gesture-tag">等待手势...</div>
+        </div>
+        <div class="gesture-legend">
+          <div class="legend-item"><span>✊ 握拳</span><em>圣诞树</em></div>
+          <div class="legend-item"><span>🖐️ 张掌</span><em>星环漫游</em></div>
+          <div class="legend-item"><span>✌️ 比耶</span><em>心形照片墙</em></div>
+          <div class="legend-item"><span>👌 捏合</span><em>放大看图</em></div>
+          <div class="legend-item"><span>☝️ 食指</span><em>燃放烟花</em></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Center Control Dock -->
+    <div class="hud-bottom-dock">
+      <div class="dock-group">
+        <button class="dock-btn active" data-mode="tree">
+          <span class="dock-icon">🎄</span>
+          <span>圣诞树</span>
+        </button>
+        <button class="dock-btn" data-mode="ring">
+          <span class="dock-icon">🪐</span>
+          <span>星环漫游</span>
+        </button>
+        <button class="dock-btn" data-mode="heart">
+          <span class="dock-icon">💖</span>
+          <span>心形照片墙</span>
+        </button>
+        <button class="dock-btn" id="firework-btn">
+          <span class="dock-icon">🎆</span>
+          <span>烟花绽放</span>
+        </button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group">
+        <button class="dock-btn highlight-btn" id="gesture-toggle-btn">
+          <span class="dock-icon">🖐️</span>
+          <span id="gesture-btn-label">开启手势</span>
+        </button>
+        <button class="dock-btn photo-btn" id="photo-manager-btn">
+          <span class="dock-icon">📷</span>
+          <span>选择照片</span>
+        </button>
+        <button class="dock-btn" id="focus-photo-btn">
+          <span class="dock-icon">✨</span>
+          <span>相册聚焦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- Photo Focus Lightbox Modal -->
+  <div id="lightbox-modal" class="lightbox-modal hidden">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-top-bar">
+        <span class="lightbox-hint">手势捏合/点赞可切换聚焦 · 点击照片或 ESC 退出</span>
+        <button id="lightbox-close" class="close-btn">✕</button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button id="lightbox-prev" class="nav-arrow prev">‹</button>
+        <div class="lightbox-frame">
+          <img id="lightbox-img" src="" alt="精选回忆" />
+        </div>
+        <button id="lightbox-next" class="nav-arrow next">›</button>
+      </div>
+
+      <div class="lightbox-meta">
+        <div class="lightbox-caption" id="lightbox-caption">冬日回忆</div>
+        <div class="lightbox-counter" id="lightbox-counter">1 / 10</div>
+      </div>
+
+      <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+    </div>
+  </div>
+
+  <!-- Custom Photo Manager Modal -->
+  <div id="photo-modal" class="photo-modal hidden">
+    <div class="photo-modal-backdrop" id="photo-modal-backdrop"></div>
+    <div class="photo-modal-card">
+      <div class="pm-header">
+        <div>
+          <h2>自定义手势照片墙</h2>
+          <p>选择你本地的图片，实时同步到 3D 圣诞树、星环与心形照片墙（自动保存至浏览器本地）</p>
+        </div>
+        <button id="pm-close" class="close-btn">✕</button>
+      </div>
+
+      <div class="pm-toolbar">
+        <label class="pm-upload-btn primary">
+          <input type="file" id="photo-add-input" accept="image/*" multiple hidden />
+          <span>➕ 添加本地照片</span>
+        </label>
+        <label class="pm-upload-btn">
+          <input type="file" id="photo-replace-input" accept="image/*" multiple hidden />
+          <span>🔄 全部替换为我的照片</span>
+        </label>
+        <button id="pm-reset-btn" class="pm-action-btn">↺ 恢复默认示例图</button>
+        <span class="pm-count" id="pm-count">当前共 10 张照片</span>
+      </div>
+
+      <div class="pm-dropzone" id="pm-dropzone">
+        <span>📁 也可以直接将多张图片拖拽到此处，支持 JPG / PNG / WebP / GIF</span>
+      </div>
+
+      <div class="pm-grid" id="pm-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
