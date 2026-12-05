@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>粒子圣诞树 · Merry Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#000; color:#fff; font-family:"Noto Serif SC", serif; overflow:hidden; overscroll-behavior:none; }
+  #app { display:grid; grid-template-columns: 1fr 320px; height:100dvh; }
+
+  /* ---------- stage ---------- */
+  #stage { position:relative; }
+  #cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:manipulation; }
+  #controls { position:absolute; top:14px; right:14px; display:flex; gap:8px; z-index:5; }
+  .btn { font-family:inherit; font-size:13px; color:#ffd9ea; background:rgba(255,95,168,.12); border:1px solid rgba(255,95,168,.45);
+    padding:7px 14px; border-radius:999px; cursor:pointer; backdrop-filter:blur(4px); }
+  .btn:active { transform:scale(.96); }
+  #hint { position:absolute; bottom:12px; left:0; right:0; text-align:center; font-size:12px; color:rgba(255,255,255,.38); letter-spacing:2px; pointer-events:none; }
+
+  /* ---------- blessing panel ---------- */
+  #blessPanel { display:flex; flex-direction:column; justify-content:center; padding:24px 26px 24px 4px; }
+  #merry { font-family:"Great Vibes", cursive; font-size:52px; line-height:1.15; color:#fff;
+    text-shadow:0 0 18px rgba(255,120,180,.65), 0 0 46px rgba(255,95,168,.35);
+    opacity:0; transform:translateY(10px) scale(.96); transition:opacity 1.4s ease, transform 1.4s ease; }
+  #merry.show { opacity:1; transform:none; }
+  #toLine { margin-top:20px; font-size:16px; color:#ffd9ea; letter-spacing:1px; opacity:0; transition:opacity 1s ease; }
+  #toLine.show { opacity:1; }
+  .bless { margin-top:13px; font-size:16.5px; line-height:1.5; color:#f5f0f2; opacity:0; transform:translateY(8px); transition:opacity 1s ease, transform 1s ease; }
+  .bless.show { opacity:1; transform:none; }
+  [contenteditable] { outline:none; border-bottom:1px dashed rgba(255,150,195,.0); transition:border-color .3s; }
+  [contenteditable]:hover, [contenteditable]:focus { border-bottom-color:rgba(255,150,195,.55); }
+  #shareBig { margin-top:26px; align-self:flex-start; font-family:inherit; font-size:15px; letter-spacing:1px; color:#fff;
+    background:linear-gradient(135deg,#ff5fa8,#ff8fbe); border:none; padding:12px 26px; border-radius:999px; cursor:pointer;
+    box-shadow:0 0 22px rgba(255,95,168,.45); opacity:0; transform:translateY(12px) scale(.95); pointer-events:none;
+    transition:opacity .8s ease, transform .8s ease; }
+  #shareBig.show { opacity:1; transform:none; pointer-events:auto; animation:pulse 2.2s ease-in-out infinite; }
+  #shareBig:active { transform:scale(.96); }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 18px rgba(255,95,168,.4); } 50% { box-shadow:0 0 34px rgba(255,95,168,.75); } }
+  #shareBox { display:none; margin-top:14px; width:100%; max-width:320px; }
+  #shareBox.show { display:block; }
+  #shareUrl { width:100%; font-size:12px; color:#ffd9ea; background:rgba(255,255,255,.07); border:1px solid rgba(255,95,168,.35); border-radius:8px; padding:8px 10px; }
+  #copyBtn { margin-top:8px; font-family:inherit; font-size:13px; color:#fff; background:rgba(255,95,168,.25); border:1px solid rgba(255,95,168,.55); padding:7px 16px; border-radius:999px; cursor:pointer; }
+  .shareTip { margin-top:7px; font-size:12px; color:rgba(255,255,255,.55); line-height:1.5; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 900px) {
+    #app { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; }
+    #stage { min-height:0; }
+    #blessPanel { padding:4px 18px 16px; align-items:center; text-align:center; }
+    #shareBig { align-self:center; margin-top:14px; }
+    #merry { font-size:36px; }
+    #toLine { margin-top:6px; font-size:14px; }
+    .bless { margin-top:5px; font-size:13.5px; }
+    #controls { top:8px; right:8px; }
+    .btn { font-size:12px; padding:6px 11px; }
+    #hint { display:none; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    #app { grid-template-columns:1fr 240px; grid-template-rows:1fr; }
+    #blessPanel { align-items:flex-start; text-align:left; padding:12px 12px 12px 0; }
+    #shareBig { align-self:flex-start; }
+    #merry { font-size:32px; }
+    .bless { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div id="controls">
+      <button class="btn" id="shareBtn">📤 发给朋友</button>
+      <button class="btn" id="musicBtn">🎶 音乐开</button>
+      <button class="btn" id="replayBtn">🔁 再放一遍</button>
+    </div>
+    <div id="hint">点 树 有 光 花 · 改 好 名 字 点 右 上 角 发 给 朋 友</div>
+  </section>
+
+  <section id="blessPanel">
+    <div id="merry">Merry Christmas</div>
+    <div id="toLine">TO：<span id="toName" contenteditable="true" spellcheck="false">亲爱的你</span></div>
+    <div class="bless" contenteditable="true" spellcheck="false">圣诞快乐！</div>
+    <div class="bless" contenteditable="true" spellcheck="false">但愿这个冬天，爱与好运同在，</div>
+    <div class="bless" contenteditable="true" spellcheck="false">在无法预料的未来里，</div>
+    <div class="bless" contenteditable="true" spellcheck="false">我们平安就好。</div>
+    <div class="bless" contenteditable="true" spellcheck="false">祝眉目舒展，顺问冬安。</div>
+    <button id="shareBig">📤 转发给朋友</button>
+    <div id="shareBox">
+      <input id="shareUrl" type="text" readonly>
+      <button id="copyBtn" type="button">复制链接</button>
+      <div class="shareTip">复制后粘贴发给朋友，对方打开就是你写的名字</div>
+      <div class="shareTip" id="wxTip" style="display:none">微信里想选人：点「复制链接」→ 打开好友的聊天 → 粘贴发送；用微信右上角「···」转发，改的名字不会跟着变。</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ---------------- particles ---------------- */
+  const Q = (Math.min(window.innerWidth, window.innerHeight) < 560 || window.innerWidth < 760) ? 0.6 : 1; // fewer particles on phones
+  const TREE_N = Math.floor(1350 * Q), RIB_N = Math.floor(340 * Q), HEART_N = Math.floor(170 * Q), DUST_N = Math.floor(240 * Q), STAR_N = Math.floor(150 * Q);
+  const palette = ['#ffffff', '#fff5fa', '#ffe9f4', '#ffd3e8', '#ffc7e0'];
+  const tree = [], ribbon = [], heart = [], dust = [], stars = [];
+
+  for (let i = 0; i < TREE_N; i++) {
+    const t = Math.pow(Math.random(), 0.8);                 // height 0..1
+    const layer = Math.round(t * 15) / 15;                  // layered look
+    const r = Math.pow(1 - layer, 0.92);
+    const a = Math.random() * Math.PI * 2;
+    const rr = r * Math.sqrt(Math.random()) * 0.96;
+    tree.push({
+      cx: Math.cos(a) * rr, cy: layer, cz: Math.sin(a) * rr,
+      cloudA: Math.random() * Math.PI * 2, cloudR: Math.sqrt(Math.random()),
+      col: palette[(Math.random() * palette.length) | 0],
+      size: rand(0.9, 2.1), tw: rand(0, Math.PI * 2), tws: rand(1.2, 3.2),
+      stag: (1 - t) * 1.1 + rand(0, 0.35)
+    });
+  }
+  for (let i = 0; i < RIB_N; i++) {
+    const t = i / RIB_N;
+    ribbon.push({ t, a: t * Math.PI * 2 * 5, col: '#ff5fa8', size: rand(1.4, 2.4), tw: rand(0, 6.28), tws: rand(2, 4) });
+  }
+  for (let i = 0; i < HEART_N; i++) {
+    const s = Math.random() * Math.PI * 2, f = Math.sqrt(Math.random());
+    heart.push({
+      hx: 16 * Math.pow(Math.sin(s), 3) * f,
+      hy: (13 * Math.cos(s) - 5 * Math.cos(2 * s) - 2 * Math.cos(3 * s) - Math.cos(4 * s)) * f,
+      col: Math.random() < .5 ? '#ff6fae' : '#ff8fbe', size: rand(1.1, 2.2), tw: rand(0, 6.28), tws: rand(1.5, 3.5),
+      stag: rand(0, 0.5)
+    });
+  }
+  for (let i = 0; i < DUST_N; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+    dust.push({ x: Math.cos(a) * r, z: Math.sin(a) * r * 0.42, col: Math.random() < .5 ? '#e9a7d8' : '#c99ae0', size: rand(0.8, 1.9), tw: rand(0, 6.28), tws: rand(0.8, 2.2) });
+  }
+  for (let i = 0; i < STAR_N; i++) stars.push({ x: Math.random(), y: Math.random(), size: rand(0.5, 1.5), tw: rand(0, 6.28), tws: rand(0.4, 1.4) });
+
+  const bursts = [];
+  function spawnBurst(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = rand(30, 210);
+      bursts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 1, decay: rand(0.5, 1.1),
+        col: ['#ffffff', '#ffd3e8', '#ff8fbe', '#ffe08a'][(Math.random() * 4) | 0], size: rand(1, 2.6) });
+    }
+    bursts.push({ ring: true, x, y, r: 4, life: 1 });
+  }
+
+  /* ---------------- timeline ---------------- */
+  const PH = { gift: 2.2, scatter: 4.2, gather: 8.6, ribbon: 11.2, heart: 12.4, merry: 12.9, bless: 14.3 };
+  let startT = performance.now();
+  const now = () => (performance.now() - startT) / 1000;
+
+  function drawGift(cx, baseY, s, t) {
+    // s = scale; box sits at base centre
+    const bw = 56 * s, bh = 40 * s, lidH = 13 * s;
+    const x = cx - bw / 2, y = baseY - bh;
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,95,168,.55)'; ctx.shadowBlur = 22;
+    const g = ctx.createLinearGradient(x, y, x, baseY);
+    g.addColorStop(0, '#ffb9d6'); g.addColorStop(1, '#ff7fb2');
+    ctx.fillStyle = g; ctx.fillRect(x, y, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(cx - 4.5 * s, y, 9 * s, bh);                    // vertical ribbon
+    const open = clamp01((t - 2.0) / 0.25);
+    const lidY = y - lidH - open * 26 * s, lidX = x - 3 * s + open * 20 * s;
+    ctx.save(); ctx.translate(lidX + bw / 2, lidY + lidH / 2); ctx.rotate(-open * 0.5); ctx.translate(-(lidX + bw / 2), -(lidY + lidH / 2));
+    ctx.fillStyle = '#ffd3e8'; ctx.fillRect(lidX, lidY, bw + 6 * s, lidH);
+    ctx.fillStyle = '#fff'; ctx.fillRect(cx - 4.5 * s + open * 20 * s, lidY, 9 * s, lidH);
+    ctx.restore();
+    if (open === 0) { // bow
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4 * s;
+      ctx.beginPath(); ctx.ellipse(cx - 8 * s, lidY - 4 * s, 8 * s, 4.5 * s, -0.5, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 8 * s, lidY - 4 * s, 8 * s, 4.5 * s, 0.5, 0, 6.29); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function frame() {
+    const t = now();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+
+    // background stars
+    ctx.globalCompositeOperation = 'lighter';
+    for (const st of stars) {
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * st.tws + st.tw));
+      ctx.globalAlpha = a; ctx.fillStyle = '#dfe9ff';
+      ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.size, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const cx = W / 2, baseY = H * 0.86, treeH = Math.min(H * 0.66, W * 0.95), maxR = treeH * 0.36;
+    const rot = t > PH.gather ? (t - PH.gather) * 0.22 : 0;
+    const breathe = t > PH.heart ? 1 + 0.02 * Math.sin((t - PH.heart) * 0.7) : 1;
+    const cosR = Math.cos(rot), sinR = Math.sin(rot);
+    const F = 3.4 * treeH;
+    const proj = (x, y, z) => { const p = F / (F + z); return [cx + x * p, y, p]; };
+
+    // flash at gift opening
+    if (t > 1.95 && t < 3.1) {
+      const fp = clamp01((t - 1.95) / 1.15), fr = fp * treeH * 0.85;
+      const fg = ctx.createRadialGradient(cx, baseY - 20, 0, cx, baseY - 20, fr);
+      fg.addColorStop(0, `rgba(255,240,248,${0.85 * (1 - fp)})`);
+      fg.addColorStop(0.4, `rgba(255,150,200,${0.4 * (1 - fp)})`);
+      fg.addColorStop(1, 'rgba(255,95,168,0)');
+      ctx.fillStyle = fg; ctx.fillRect(cx - fr, baseY - 20 - fr, fr * 2, fr * 2);
+      ctx.fillStyle = `rgba(255,220,240,${0.5 * (1 - fp)})`;
+      ctx.fillRect(cx - fr * 1.25, baseY - 21, fr * 2.5, 2);
+    }
+
+    // ground dust
+    for (const d of dust) {
+      const fade = clamp01((t - 2.4) / 1.2);
+      if (fade <= 0) continue;
+      const [sx, , p] = proj(d.x * maxR * 1.5, 0, d.z * maxR * 1.5);
+      const a = fade * (0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * d.tws + d.tw)));
+      ctx.globalAlpha = a; ctx.fillStyle = d.col;
+      ctx.beginPath(); ctx.arc(sx, baseY + d.z * 8 + 3, d.size * p, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // rising spiral guide (scatter -> gather)
+    if (t > 2.4 && t < PH.gather + 0.4) {
+      const sa = clamp01((t - 2.4) / 1.4) * (1 - clamp01((t - PH.gather - 0.1) / 0.5));
+      ctx.strokeStyle = `rgba(255,95,168,${0.5 * sa})`; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const u = i / 120, ang = u * Math.PI * 2 * 5 + rot, rad = maxR * Math.pow(1 - u, 0.92) * 1.02;
+        const [sx, , p] = proj(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
+        const sy = baseY - u * treeH * p * 0 + (baseY - u * treeH - baseY) * 1; // y below recomputed
+        const yy = baseY - u * treeH;
+        i === 0 ? ctx.moveTo(sx, yy) : ctx.lineTo(sx, yy);
+      }
+      ctx.stroke();
+    }
+
+    const boxX = cx, boxY = baseY - 22;
+
+    // tree particles
+    for (const p of tree) {
+      let x, y, z;
+      const cloudX = Math.cos(p.cloudA) * p.cloudR * maxR * 1.45;
+      const cloudZ = Math.sin(p.cloudA) * p.cloudR * maxR * 0.5;
+      const cloudY = baseY - treeH * 0.32 + Math.sin(p.cloudA * 3) * 8;
+      if (t < PH.gift) { x = boxX; y = boxY; z = 0; if (t < 1.9) continue; }
+      const sp = easeOut(clamp01((t - PH.gift - p.stag * 0.3) / (PH.scatter - PH.gift)));
+      const gp = easeInOut(clamp01((t - PH.scatter - p.stag) / (PH.gather - PH.scatter - 1.1)));
+      const bx = lerp(boxX, cx + cloudX, sp), by = lerp(boxY, cloudY, sp), bz = lerp(0, cloudZ, sp);
+      const tx = cx + p.cx * maxR * breathe, tz = p.cz * maxR * breathe, ty = baseY - p.cy * treeH * breathe;
+      x = lerp(bx, tx, gp); y = lerp(by, ty, gp); z = lerp(bz, tz, gp);
+      if (gp > 0.999 && rot) { const rx = x - cx; const nx = cx + rx * cosR - z * sinR; z = rx * sinR + z * cosR; x = nx; }
+      const [sx, , ps] = proj(x - cx, y, z);
+      const twA = 0.55 + 0.45 * Math.sin(t * p.tws + p.tw);
+      ctx.globalAlpha = Math.max(0.12, twA) * clamp01((t - 1.9) / 0.3);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(cx + (sx - cx), y, p.size * ps, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // ribbon
+    if (t > PH.scatter + 0.6) {
+      const rp = clamp01((t - (PH.scatter + 0.6)) / (PH.ribbon - PH.scatter - 0.6));
+      const upto = Math.floor(rp * RIB_N);
+      for (let i = 0; i < upto; i++) {
+        const rb = ribbon[i], u = rb.t;
+        const rad = maxR * Math.pow(1 - u, 0.92) * 1.06 * breathe;
+        let x = Math.cos(rb.a) * rad, z = Math.sin(rb.a) * rad;
+        const rx = x * cosR - z * sinR; z = x * sinR + z * cosR; x = rx;
+        const [sx, , ps] = proj(x, 0, z);
+        const y = baseY - u * treeH * breathe;
+        const head = i > upto - 14 ? 1.6 : 1;
+        ctx.globalAlpha = (0.6 + 0.4 * Math.sin(t * rb.tws + rb.tw)) * head > 1 ? 1 : (0.6 + 0.4 * Math.sin(t * rb.tws + rb.tw));
+        ctx.fillStyle = rb.col;
+        ctx.beginPath(); ctx.arc(sx, y, rb.size * ps * head, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // heart on top
+    if (t > PH.ribbon - 0.3) {
+      const topY = baseY - treeH * breathe;
+      for (const hp of heart) {
+        const pr = easeOut(clamp01((t - (PH.ribbon - 0.3) - hp.stag) / (PH.heart - PH.ribbon + 0.3)));
+        if (pr <= 0) continue;
+        const sc = treeH * 0.011;
+        let hx = hp.hx * sc, hy = -hp.hy * sc;
+        const x = lerp(0, hx, pr), y = lerp(0, hy - treeH * 0.055, pr);
+        ctx.globalAlpha = pr * (0.65 + 0.35 * Math.sin(t * hp.tws + hp.tw));
+        ctx.fillStyle = hp.col;
+        ctx.beginPath(); ctx.arc(cx + x, topY + y, hp.size * pr + 0.4, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    drawGift(cx, baseY + 6, Math.min(1, treeH / 430), t);
+
+    // click bursts
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      if (b.ring) {
+        b.r += 260 * 0.016; b.life -= 0.03;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        ctx.globalAlpha = b.life * 0.7; ctx.strokeStyle = '#ff8fbe'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.29); ctx.stroke(); ctx.globalAlpha = 1;
+      } else {
+        b.x += b.vx * 0.016; b.y += b.vy * 0.016; b.vy += 60 * 0.016; b.life -= b.decay * 0.016;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        ctx.globalAlpha = b.life; ctx.fillStyle = b.col;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect();
+    spawnBurst(e.clientX - r.left, e.clientY - r.top, 46);
+  });
+
+  /* ---------------- text reveals ---------------- */
+  function revealLoop() {
+    const t = now();
+    document.getElementById('merry').classList.toggle('show', t > PH.merry);
+    document.getElementById('toLine').classList.toggle('show', t > PH.bless);
+    document.querySelectorAll('.bless').forEach((el, i) => el.classList.toggle('show', t > PH.bless + 0.4 + i * 0.55));
+    document.getElementById('shareBig').classList.toggle('show', t > PH.bless + 2.9);
+    requestAnimationFrame(revealLoop);
+  }
+  requestAnimationFrame(revealLoop);
+
+  /* ---------------- music (music-box Jingle Bells, default ON) ---------------- */
+  const NOTE = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25 };
+  const MELODY = [
+    ['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1],['C4',1],['D4',1],['E4',4],
+    ['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],['E4',1],['D4',1],['D4',1],['E4',1],['D4',2],['G4',2],
+    ['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1],['C4',1],['D4',1],['E4',4],
+    ['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],['E4',1],['D4',1],['D4',1],['E4',1],['G4',2],['G4',2]
+  ];
+  const BEAT = 0.40;
+  let actx = null, musicOn = true, musicTimer = null, nextIdx = 0, nextTime = 0;
+  function pling(freq, when) {
+    const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+    o1.type = 'sine'; o1.frequency.value = freq;
+    o2.type = 'sine'; o2.frequency.value = freq * 2;
+    const g2 = actx.createGain(); g2.gain.value = 0.25;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.22, when + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 1.1);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+    o1.start(when); o2.start(when); o1.stop(when + 1.2); o2.stop(when + 1.2);
+  }
+  function schedule() {
+    if (!musicOn || !actx) return;
+    while (nextTime < actx.currentTime + 0.35) {
+      const [n, b] = MELODY[nextIdx];
+      pling(NOTE[n], nextTime);
+      nextTime += b * BEAT;
+      nextIdx = (nextIdx + 1) % MELODY.length;
+      if (nextIdx === 0) nextTime += BEAT * 2;
+    }
+    musicTimer = setTimeout(schedule, 120);
+  }
+  function ensureScheduler() {
+    if (!musicOn || !actx || actx.state !== 'running' || musicTimer) return;
+    nextTime = actx.currentTime + 0.06; schedule();
+  }
+  function startMusic() {
+    if (!musicOn) return;
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
+    if (actx.state === 'suspended') {
+      const p = actx.resume();
+      if (p && typeof p.then === 'function') p.then(ensureScheduler).catch(() => {});
+    }
+    ensureScheduler();
+  }
+  const musicBtn = document.getElementById('musicBtn');
+  function reflectMusic() { musicBtn.textContent = musicOn ? '🎶 音乐开' : '🎵 音乐关'; }
+  // default ON: try immediately; where autoplay is blocked, the first tap/click anywhere starts it
+  startMusic(); reflectMusic();
+  ['pointerdown', 'touchend', 'click'].forEach(ev =>
+    window.addEventListener(ev, () => { if (musicOn) startMusic(); }, { passive: true }));
+  document.addEventListener('WeixinJSBridgeReady', () => { if (musicOn) startMusic(); }, false);
+  musicBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    musicOn = !musicOn;
+    if (musicOn) startMusic();
+    else { clearTimeout(musicTimer); musicTimer = null; if (actx) actx.suspend(); }
+    reflectMusic();
+  });
+
+  /* ---------------- name in link: edit -> URL updates -> recipient sees it ---------------- */
+  const toNameEl = document.getElementById('toName');
+  const params = new URLSearchParams(location.search);
+  const toParam = params.get('to');
+  if (toParam) toNameEl.textContent = toParam.slice(0, 20);
+  function syncNameToUrl() {
+    const name = toNameEl.textContent.trim().slice(0, 20);
+    document.title = name && name !== '亲爱的你' ? name + '，送你一棵粒子圣诞树' : '粒子圣诞树 · Merry Christmas';
+    try {
+      const u = new URL(location.href);
+      if (name && name !== '亲爱的你') u.searchParams.set('to', name); else u.searchParams.delete('to');
+      history.replaceState(null, '', u);
+    } catch (e) { /* file:// or sandboxed preview: share box still carries the name */ }
+    return name;
+  }
+  toNameEl.addEventListener('input', syncNameToUrl);
+  toNameEl.addEventListener('blur', syncNameToUrl);
+  const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  async function doShare(btn, label) {
+    syncNameToUrl();
+    const url = location.href;
+    if (isWeChat) {
+      const box = document.getElementById('shareBox');
+      document.getElementById('shareUrl').value = url;
+      document.getElementById('wxTip').style.display = 'block';
+      box.classList.add('show');
+      let copied = false;
+      try { await navigator.clipboard.writeText(url); copied = true; } catch (e) { /* manual copy below */ }
+      btn.textContent = copied ? '✅ 已复制，去好友聊天粘贴发送' : '👇 点「复制链接」再去聊天粘贴';
+      setTimeout(() => btn.textContent = label, 3200);
+      return;
+    }
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, text: '送你一棵粒子圣诞树 🎄', url }); return; } catch (e) { /* fall through */ }
+    }
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) { /* fall through */ }
+    if (copied) {
+      btn.textContent = '✅ 链接已复制，去发给朋友吧';
+      setTimeout(() => btn.textContent = label, 2600);
+    } else {
+      const box = document.getElementById('shareBox');
+      document.getElementById('shareUrl').value = url;
+      box.classList.add('show');
+      btn.textContent = '👇 点下面「复制链接」';
+      setTimeout(() => btn.textContent = label, 2600);
+    }
+  }
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const inp = document.getElementById('shareUrl');
+    inp.focus(); inp.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    const cb = document.getElementById('copyBtn');
+    cb.textContent = ok ? '✅ 已复制，去发给朋友吧' : '长按上面链接全选复制';
+    setTimeout(() => cb.textContent = '复制链接', 2600);
+  });
+  const shareBtn = document.getElementById('shareBtn');
+  shareBtn.addEventListener('click', () => doShare(shareBtn, '📤 发给朋友'));
+  const shareBig = document.getElementById('shareBig');
+  shareBig.addEventListener('click', () => doShare(shareBig, '📤 转发给朋友'));
+
+  /* ---------------- replay ---------------- */
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    startT = performance.now(); bursts.length = 0;
+  });
+})();
+</script>
+</body>
+</html>
