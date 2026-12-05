@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1026" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>奇妙太空站 · 3-6岁儿童天文互动科普展项</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 背景动态星空画布（任意点击空白处都能点亮小流星） -->
+  <canvas id="starfield-canvas"></canvas>
+  <!-- 庆祝烟花与粒子画布 -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- 科技馆待机吸引屏 (Attract Mode - 无人操作时自动浮现，一触即玩) -->
+  <div id="attract-screen" class="attract-screen active" role="button" tabindex="0" aria-label="点击开始太空探险">
+    <div class="attract-decor">
+      <div class="floating-planet p-saturn" id="attract-saturn"></div>
+      <div class="floating-planet p-earth" id="attract-earth"></div>
+      <div class="floating-rocket" id="attract-rocket"></div>
+    </div>
+    <div class="attract-card">
+      <div class="museum-tag">🏛️ 儿童天文互动科普展项 · 适龄 3–6 岁</div>
+      <h1 class="attract-title">
+        <span class="bounce-char" style="--i:0">奇</span>
+        <span class="bounce-char" style="--i:1">妙</span>
+        <span class="bounce-char" style="--i:2">太</span>
+        <span class="bounce-char" style="--i:3">空</span>
+        <span class="bounce-char" style="--i:4">站</span>
+      </h1>
+      <p class="attract-subtitle">点一点 · 转一转 · 听一听宇宙的秘密！</p>
+      <button id="start-journey-btn" class="giant-cta-btn" type="button">
+        <span class="cta-hand">👆</span>
+        <span>点我出发去太空！</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 主应用容器 -->
+  <div id="app-shell" class="app-shell">
+    <!-- 顶部科技馆展项导航栏 -->
+    <header class="kiosk-topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="kiosk-pill-btn home-btn hidden" type="button" aria-label="返回太空大厅">
+          <span class="btn-emoji">🏠</span>
+          <span class="btn-label">返回大厅</span>
+        </button>
+        <div id="brand-badge" class="brand-badge">
+          <span class="brand-icon">🛸</span>
+          <span class="brand-text">奇妙太空站</span>
+        </div>
+      </div>
+
+      <!-- 太空小勋章收集槽 -->
+      <div class="badge-tray" id="badge-tray" title="玩遍5个展区收集全部星星勋章！">
+        <span class="tray-title">太空勋章</span>
+        <div class="badge-slots">
+          <button class="badge-slot" data-zone="solar" title="星球游乐园">⭐</button>
+          <button class="badge-slot" data-zone="daynight" title="白天和黑夜">⭐</button>
+          <button class="badge-slot" data-zone="moon" title="月亮变变变">⭐</button>
+          <button class="badge-slot" data-zone="rocket" title="造火箭去太空">⭐</button>
+          <button class="badge-slot" data-zone="stars" title="星空动物园">⭐</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-replay-voice" class="kiosk-icon-btn" type="button" title="再听一遍语音讲解">
+          <span>🔊</span>
+          <span class="mini-label">重播</span>
+        </button>
+        <button id="btn-toggle-sound" class="kiosk-icon-btn" type="button" title="声音开关">
+          <span id="sound-icon">🎵</span>
+          <span class="mini-label" id="sound-label">声音开</span>
+        </button>
+        <button id="btn-fullscreen" class="kiosk-icon-btn" type="button" title="科技馆全屏展项模式">
+          <span>⛶</span>
+          <span class="mini-label">全屏</span>
+        </button>
+        <button id="btn-reset-kiosk" class="kiosk-icon-btn reset-btn" type="button" title="重置展项（供下一位小朋友体验）">
+          <span>🔄</span>
+          <span class="mini-label">重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主舞台区域 -->
+    <main id="stage-container" class="stage-container">
+      <!-- 大厅地图：五大互动展区 -->
+      <section id="hub-screen" class="screen active">
+        <div class="hub-heading">
+          <h2>小宇航员，你想先去哪里玩？</h2>
+        </div>
+        <div class="hub-islands">
+          <button class="island-card theme-solar" data-target="solar" type="button">
+            <div class="island-badge-check" id="check-solar">✓</div>
+            <div class="island-art" id="hub-art-solar"></div>
+            <div class="island-title">星球游乐园</div>
+            <div class="island-desc">摸摸八大行星和太阳</div>
+          </button>
+
+          <button class="island-card theme-daynight" data-target="daynight" type="button">
+            <div class="island-badge-check" id="check-daynight">✓</div>
+            <div class="island-art" id="hub-art-daynight"></div>
+            <div class="island-title">白天和黑夜</div>
+            <div class="island-desc">转转地球哄熊猫睡觉</div>
+          </button>
+
+          <button class="island-card theme-moon" data-target="moon" type="button">
+            <div class="island-badge-check" id="check-moon">✓</div>
+            <div class="island-art" id="hub-art-moon"></div>
+            <div class="island-title">月亮变变变</div>
+            <div class="island-desc">变月牙·找玉兔·大跳高</div>
+          </button>
+
+          <button class="island-card theme-rocket" data-target="rocket" type="button">
+            <div class="island-badge-check" id="check-rocket">✓</div>
+            <div class="island-art" id="hub-art-rocket"></div>
+            <div class="island-title">造火箭去太空</div>
+            <div class="island-desc">拼装小火箭点火发射</div>
+          </button>
+
+          <button class="island-card theme-stars" data-target="stars" type="button">
+            <div class="island-badge-check" id="check-stars">✓</div>
+            <div class="island-art" id="hub-art-stars"></div>
+            <div class="island-title">星空动物园</div>
+            <div class="island-desc">连星星变出神奇动物</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 动态展项舞台（进入任意展区时渲染） -->
+      <section id="activity-screen" class="screen">
+        <div id="activity-mount" class="activity-mount"></div>
+      </section>
+    </main>
+
+    <!-- 底部太空向导“星宝”语音字幕互动栏 -->
+    <footer class="mascot-dock" id="mascot-dock">
+      <button class="mascot-avatar-btn" id="mascot-btn" type="button" title="点我说话！">
+        <div id="mascot-svg-wrap" class="mascot-svg-wrap"></div>
+      </button>
+      <div class="speech-bubble" id="speech-bubble">
+        <div class="speech-wave" id="speech-wave">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <p id="speech-text">欢迎来到奇妙太空站。请轻轻点击屏幕上的卡片，我们一起探索神奇的宇宙吧。</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 集齐5枚勋章：小小宇航员毕业庆典弹窗 -->
+  <div id="celebration-modal" class="celebration-modal hidden" role="dialog" aria-modal="true">
+    <div class="celebration-box">
+      <div class="medal-burst">🏅</div>
+      <h2>太棒啦！荣誉小宇航员！</h2>
+      <p>你集齐了全部 5 颗太空勋章，发现了好多宇宙小秘密！</p>
+      <div class="celebration-actions">
+        <button id="btn-close-celebration" class="giant-cta-btn small" type="button">继续自由探索 ✨</button>
+        <button id="btn-finish-turn" class="secondary-kiosk-btn" type="button">让下一位小朋友玩 👋</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/voice-manifest.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/planets-svg.js"></script>
+  <script src="js/activities.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
