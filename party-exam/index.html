@@ -158,7 +158,7 @@ function examCard(q, qid){
         bi++;
       } else html+=esc(g.v);
     });
-    html+='<div class="hint">填好一个空，按回车或点该题下方按钮，立刻显示对错和答案</div><button class="submit">检查这一题</button><div class="fb"></div>';
+    html+='<div class="hint">填好一个空，按回车或点该题下方按钮，立刻显示对错和答案</div><button class="submit">验证</button><div class="fb"></div>';
     c.innerHTML=html;
     const inputs=[...c.querySelectorAll('input.blank')];
     const check=()=>{
@@ -186,7 +186,7 @@ function examCard(q, qid){
     const st=state[qid]||(state[qid]={done:false,right:false});
     let html='<span class="qn">'+q.n+'.</span>'+esc(q.stem);
     html+='<div class="opts">'+q.options.map(o=>'<button class="opt" data-k="'+o.k+'"><span class="k">'+o.k+'.</span>'+esc(o.v)+'</button>').join('')+'</div>';
-    if(q.type==='multi') html+='<button class="submit">提交</button>';
+    html+='<button class="submit">验证</button>';
     html+='<div class="fb"></div>'+(q.note?'<div class="note" style="display:none">注：'+esc(q.note)+'</div>':'');
     c.innerHTML=html;
     const opts=[...c.querySelectorAll('.opt')];
@@ -205,15 +205,12 @@ function examCard(q, qid){
       const nt=c.querySelector('.note'); if(nt) nt.style.display='block';
       updateScore();
     };
-    if(q.type==='single'){
-      opts.forEach(o=>o.onclick=()=>{ if(!st.done) finish([o.dataset.k]); });
-    } else {
-      const picked=new Set();
-      opts.forEach(o=>o.onclick=()=>{ if(st.done) return;
-        const k=o.dataset.k;
-        if(picked.has(k)){ picked.delete(k); o.classList.remove('sel'); } else { picked.add(k); o.classList.add('sel'); } });
-      c.querySelector('.submit').onclick=()=>{ if(!st.done&&picked.size) finish([...picked]); };
-    }
+    const picked=new Set();
+    opts.forEach(o=>o.onclick=()=>{ if(st.done) return;
+      const k=o.dataset.k;
+      if(q.type==='single'){ picked.clear(); opts.forEach(x=>x.classList.remove('sel')); picked.add(k); o.classList.add('sel'); }
+      else if(picked.has(k)){ picked.delete(k); o.classList.remove('sel'); } else { picked.add(k); o.classList.add('sel'); } });
+    c.querySelector('.submit').onclick=()=>{ if(!st.done&&picked.size) finish([...picked]); };
   }
   else if(q.type==='judge'){
     const st=state[qid]||(state[qid]={done:false,right:false});
