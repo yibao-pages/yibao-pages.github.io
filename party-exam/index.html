@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>入党积极分子模拟题 · 学习与考试</title>
+<style>
+:root{--red:#b3271e;--red-d:#8c1d16;--ok:#1e9e50;--bad:#d93025;--ink:#222;--mut:#777;--bg:#f5f2ee;--card:#fff;--line:#e7e0d8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.75}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;padding:12px 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header h1{margin:0;font-size:19px;letter-spacing:.5px}
+header .sub{font-size:12px;opacity:.85;margin-top:2px}
+.modes{display:flex;gap:8px;margin-top:10px}
+.modes button{flex:1;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:8px 0;font-size:15px;cursor:pointer}
+.modes button.on{background:#fff;color:var(--red);font-weight:700}
+.sets{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sets button{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.sets button.on{background:#fff;color:var(--red);font-weight:700}
+.score{position:sticky;top:0;z-index:15;background:#fff8f0;border-bottom:1px solid var(--line);padding:8px 14px;font-size:14px;display:none;align-items:center;gap:12px;flex-wrap:wrap}
+.score.show{display:flex}
+.score b{color:var(--red)}
+.score .grow{flex:1}
+.score button{border:1px solid var(--red);color:var(--red);background:#fff;border-radius:6px;padding:3px 10px;font-size:13px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:12px 12px 60px}
+h2.set{font-size:18px;color:var(--red-d);border-left:4px solid var(--red);padding-left:8px;margin:22px 0 4px}
+h3.sec{font-size:16px;margin:16px 0 8px;color:#444}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card .qn{color:var(--red);font-weight:700;margin-right:4px}
+.ans{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.opts{margin-top:8px;display:grid;gap:6px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fcfaf7;cursor:pointer;text-align:left;font-size:15px;width:100%}
+.opt .k{font-weight:700;margin-right:6px;color:#555}
+.exam .opt.sel{border-color:var(--red);background:#fdf0ef}
+.opt.right{border-color:var(--ok);background:#eafaf0}
+.opt.wrong{border-color:var(--bad);background:#fdecea}
+.opt.dim{opacity:.55}
+.note{margin-top:8px;font-size:14px;color:#8a6d3b;background:#fdf6e3;border-radius:6px;padding:6px 10px}
+.fb{margin-top:8px;font-size:14px;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.fb .corr{color:var(--red)}
+input.blank{border:none;border-bottom:2px solid #c9b8a8;background:#fffdf5;font-size:16px;padding:1px 4px;margin:0 2px;text-align:center;color:#333;outline:none;border-radius:4px 4px 0 0}
+input.blank:focus{border-bottom-color:var(--red);background:#fdf3f2}
+input.blank.right{border-bottom-color:var(--ok);background:#eafaf0}
+input.blank.wrong{border-bottom-color:var(--bad);background:#fdecea}
+.reveal{color:var(--red);font-weight:700;font-size:14px;margin-left:4px;white-space:nowrap}
+.jbtns{display:flex;gap:8px;margin-top:8px}
+.jbtns button{flex:1;padding:9px 0;font-size:16px;border-radius:8px;border:1px solid var(--line);background:#fcfaf7;cursor:pointer}
+.jbtns button.right{border-color:var(--ok);background:#eafaf0;color:var(--ok);font-weight:700}
+.jbtns button.wrong{border-color:var(--bad);background:#fdecea;color:var(--bad);font-weight:700}
+.essay-ans{display:none;margin-top:10px;background:#fbf7f1;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:10px 12px;font-size:15px;white-space:pre-wrap}
+.essay-ans.show{display:block}
+.abtn{margin-top:10px;border:1px solid var(--red);color:var(--red);background:#fff;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer}
+.submit{margin-top:10px;background:var(--red);color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:14px;cursor:pointer}
+.hint{font-size:13px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px 0 40px}
+</style>
+</head>
+<body>
+<header>
+  <h1>入党积极分子模拟题</h1>
+  <div class="sub">全一卷 · 已去重 · 先在学习模式看熟，再去考试模式自测</div>
+  <div class="modes">
+    <button id="mStudy" class="on">📖 学习模式</button>
+    <button id="mExam">✍️ 考试模式</button>
+  </div>
+</header>
+<div class="score" id="scoreBar">
+  <span>已答 <b id="sDone">0</b>/<span id="sTotal">0</span></span>
+  <span>答对 <b id="sRight">0</b></span>
+  <span>正确率 <b id="sRate">-</b></span>
+  <span class="grow"></span>
+  <button id="resetBtn">全部重来</button>
+</div>
+<main id="app"></main>
+<footer>答案与原文档一致 · 红色加粗下划线即为答案</footer>
+<script>
+const DATA = [{"set": "", "subtitle": "入党积极分子模拟题（全一卷）", "sections": [{"type": "fill", "title": "一、填空题", "questions": [{"n": 1, "type": "fill", "segments": [{"t": "text", "v": "2024年7月15日至18日，党的二十届三中全会胜利举行。全会通过的《中共中央关于进一步全面深化改革、推进"}, {"t": "ans", "v": "中国式现代化"}, {"t": "text", "v": "的决定》，是指导新征程上进一步全面深化改革的纲领性文件。"}]}, {"n": 2, "type": "fill", "segments": [{"t": "text", "v": "党在新世纪的三大历史任务是"}, {"t": "ans", "v": "推进现代化建设"}, {"t": "text", "v": "、"}, {"t": "ans", "v": "完成祖国统一"}, {"t": "text", "v": "、"}, {"t": "ans", "v": "维护世界和平与促进共同发展"}, {"t": "text", "v": "。"}]}, {"n": 3, "type": "fill", "segments": [{"t": "text", "v": "“两个维护”是指"}, {"t": "ans", "v": "坚决维护习近平总书记党中央的核心、全党的核心地位"}, {"t": "text", "v": "、"}, {"t": "ans", "v": "坚决维护党中央权威和集中统一领导"}, {"t": "text", "v": "。"}]}, {"n": 4, "type": "fill", "segments": [{"t": "ans", "v": "社会主义核心价值观"}, {"t": "text", "v": "是社会主义核心价值体系的精髓。"}]}, {"n": 5, "type": "fill", "segments": [{"t": "text", "v": "我们追求的民主是人民民主，其实质和核心是"}, {"t": "ans", "v": "人民当家作主"}, {"t": "text", "v": "。"}]}, {"n": 6, "type": "fill", "segments": [{"t": "text", "v": "坚持党章规定的党员标准，始终把"}, {"t": "ans", "v": "政治"}, {"t": "text", "v": "标准放在首位，注重思想入党，是发展党员工作的根本要求。"}]}, {"n": 7, "type": "fill", "segments": [{"t": "ans", "v": "艰苦奋斗"}, {"t": "text", "v": "是我们党的优良传统和作风，是共产党员应有的政治本色和高贵品质。"}]}, {"n": 8, "type": "fill", "segments": [{"t": "text", "v": "中国共产党人的初心使命，就是为中国人民谋"}, {"t": "ans", "v": "幸福"}, {"t": "text", "v": "，为中华民族谋"}, {"t": "ans", "v": "复兴"}, {"t": "text", "v": "。"}]}, {"n": 9, "type": "fill", "segments": [{"t": "text", "v": "中国共产党按照“"}, {"t": "ans", "v": "和平统一"}, {"t": "text", "v": "、"}, {"t": "ans", "v": "一国两制"}, {"t": "text", "v": "”的方针，完成祖国统一大业。"}]}, {"n": 10, "type": "fill", "segments": [{"t": "text", "v": "党员的党龄从"}, {"t": "ans", "v": "预备期满转为正式党员"}, {"t": "text", "v": "之日起算。"}]}, {"n": 11, "type": "fill", "segments": [{"t": "text", "v": "中国共产党是"}, {"t": "ans", "v": "中国工人阶级"}, {"t": "text", "v": "的先锋队，同时是"}, {"t": "ans", "v": "中国人民"}, {"t": "text", "v": "和"}, {"t": "ans", "v": "中华民族"}, {"t": "text", "v": "的先锋队。"}]}, {"n": 12, "type": "fill", "segments": [{"t": "text", "v": "党的二十大报告强调：“全党必须牢记，全面从严治党永远在路上，党的"}, {"t": "ans", "v": "自我革命"}, {"t": "text", "v": "永远在路上，决不能有松劲歇脚、疲劳厌战的情绪”。"}]}, {"n": 13, "type": "fill", "segments": [{"t": "text", "v": "中国共产党的根本宗旨是"}, {"t": "ans", "v": "全心全意为人民服务"}, {"t": "text", "v": "。"}]}, {"n": 14, "type": "fill", "segments": [{"t": "text", "v": "党的二十大报告提出，中国共产党的中心任务就是团结带领全国各族人民全面建成社会主义现代化强国、实现第二个百年奋斗目标，以"}, {"t": "ans", "v": "中国式现代化"}, {"t": "text", "v": "全面推进中华民族伟大复兴。"}]}, {"n": 15, "type": "fill", "segments": [{"t": "text", "v": "中国共产党人的初心和使命，就是为中国人民谋"}, {"t": "ans", "v": "幸福"}, {"t": "text", "v": "，为中华民族谋"}, {"t": "ans", "v": "复兴"}, {"t": "text", "v": "。"}]}, {"n": 16, "type": "fill", "segments": [{"t": "text", "v": "中国共产党在国际事务中，坚持"}, {"t": "ans", "v": "独立自主"}, {"t": "text", "v": "的和平外交政策，维护我国的独立和主权，反对霸权主义和强权政治，维护世界和平，促进人类共同进步。"}]}, {"n": 17, "type": "fill", "segments": [{"t": "text", "v": "中国共产党党员是"}, {"t": "ans", "v": "中国工人阶级"}, {"t": "text", "v": "的，有"}, {"t": "ans", "v": "共产主义觉悟"}, {"t": "text", "v": "的先锋战士。"}]}, {"n": 18, "type": "fill", "segments": [{"t": "text", "v": "发展党员，必须经过党的"}, {"t": "ans", "v": "支部"}, {"t": "text", "v": "，坚持个别吸收的原则。"}]}, {"n": 19, "type": "fill", "segments": [{"t": "text", "v": "预备党员的预备期一般为"}, {"t": "ans", "v": "一"}, {"t": "text", "v": "年。"}]}, {"n": 20, "type": "fill", "segments": [{"t": "text", "v": "预备党员预备期满必须由"}, {"t": "ans", "v": "本人"}, {"t": "text", "v": "向党组织提出转正申请。"}]}, {"n": 21, "type": "fill", "segments": [{"t": "text", "v": "预备党员的权利除了没有"}, {"t": "ans", "v": "表决权"}, {"t": "text", "v": "、选举权和被选举权以外同正式党员一样。"}]}, {"n": 22, "type": "fill", "segments": [{"t": "text", "v": "发展党员，必须由"}, {"t": "ans", "v": "两"}, {"t": "text", "v": "名"}, {"t": "ans", "v": "正式"}, {"t": "text", "v": "党员作入党介绍人。"}]}, {"n": 23, "type": "fill", "segments": [{"t": "text", "v": "中国共产党的党旗是旗面缀有"}, {"t": "ans", "v": "金黄"}, {"t": "text", "v": "色"}, {"t": "ans", "v": "党徽"}, {"t": "text", "v": "图案的红旗。"}]}, {"n": 24, "type": "fill", "segments": [{"t": "text", "v": "党内最高的纪律处分是"}, {"t": "ans", "v": "开除党籍"}, {"t": "text", "v": "。"}]}, {"n": 25, "type": "fill", "segments": [{"t": "text", "v": "党的共产主义最高理想，只有在"}, {"t": "ans", "v": "社会主义社会"}, {"t": "text", "v": "充分发展和高度发达的基础上才能实现。"}]}, {"n": 26, "type": "fill", "segments": [{"t": "text", "v": "以毛泽东同志为主要代表的中国共产党人，把马克思列宁主义的基本原理同"}, {"t": "ans", "v": "中国革命的具体实践"}, {"t": "text", "v": "相结合，创立了毛泽东思想。"}]}, {"n": 27, "type": "fill", "segments": [{"t": "text", "v": "中国共产党是按照"}, {"t": "ans", "v": "民主集中制"}, {"t": "text", "v": "原则组织起来的统一整体。"}]}, {"n": 28, "type": "fill", "segments": [{"t": "text", "v": "中国特色社会主义进入新时代，我国社会的主要矛盾是"}, {"t": "ans", "v": "人民日益增长的美好生活需要"}, {"t": "text", "v": "和"}, {"t": "ans", "v": "不平衡不充分的发展"}, {"t": "text", "v": "之间的矛盾。"}]}, {"n": 29, "type": "fill", "segments": [{"t": "text", "v": "共产主义社会形态按其成熟程度可分为低级阶段和高级阶段，也就是通常说的"}, {"t": "ans", "v": "社会主义社会"}, {"t": "text", "v": "和"}, {"t": "ans", "v": "共产主义社会"}, {"t": "text", "v": "。"}]}, {"n": 30, "type": "fill", "segments": [{"t": "ans", "v": "工人阶级"}, {"t": "text", "v": "是我国社会中最先进的阶级，是中国共产党最坚实的阶级基础。"}]}, {"n": 31, "type": "fill", "segments": [{"t": "text", "v": "我们党是受"}, {"t": "ans", "v": "人民"}, {"t": "text", "v": "的委托行使领导国家的权力的。"}]}, {"n": 32, "type": "fill", "segments": [{"t": "text", "v": "党的纪律包括"}, {"t": "ans", "v": "政治纪律"}, {"t": "text", "v": "、"}, {"t": "ans", "v": "组织纪律"}, {"t": "text", "v": "、"}, {"t": "ans", "v": "廉洁纪律"}, {"t": "text", "v": "、群众纪律、工作纪律、生活纪律等。"}]}, {"n": 33, "type": "fill", "segments": [{"t": "text", "v": "共产党人的理想信念就是对"}, {"t": "ans", "v": "马克思主义"}, {"t": "text", "v": "的信仰、对"}, {"t": "ans", "v": "社会主义"}, {"t": "text", "v": "和"}, {"t": "ans", "v": "共产主义"}, {"t": "text", "v": "的信念。"}]}, {"n": 34, "type": "fill", "segments": [{"t": "text", "v": "党的二十届四中全会明确了“十五五”时期经济社会发展必须遵循的“六个坚持”重大原则，排在首位的是"}, {"t": "ans", "v": "坚持党的全面领导"}, {"t": "text", "v": "。"}]}, {"n": 35, "type": "fill", "segments": [{"t": "text", "v": "在中国最早宣传马克思主义，被称作颂扬俄国十月革命第一人的是"}, {"t": "ans", "v": "李大钊"}, {"t": "text", "v": "。"}]}, {"n": 36, "type": "fill", "segments": [{"t": "text", "v": "“一个中心，两个基本点”是中国共产党在社会主义初级阶段基本路线的核心内容，具体指，以"}, {"t": "ans", "v": "经济建设"}, {"t": "text", "v": "为中心、坚持"}, {"t": "ans", "v": "四项基本原则"}, {"t": "text", "v": "、坚持"}, {"t": "ans", "v": "改革开放"}, {"t": "text", "v": "。"}]}]}, {"type": "single", "title": "二、单选题", "questions": [{"n": 1, "type": "single", "stem": "习近平新时代中国特色社会主义思想的主要内容是“（　）明确”“十四个坚持”“十三个方面成就”。", "options": [{"k": "A", "v": "四个"}, {"k": "B", "v": "六个"}, {"k": "C", "v": "八个"}, {"k": "D", "v": "十个"}], "correct": ["D"], "note": ""}, {"n": 2, "type": "single", "stem": "抗日战争全面爆发的标志是（", "options": [{"k": "D", "v": "七七事变）。"}, {"k": "A", "v": "中共发表《八一宣言》"}, {"k": "B", "v": "西安事变的和平解决"}, {"k": "C", "v": "国共合作宣言和蒋介石谈话的发表"}, {"k": "D", "v": "七七事变"}], "correct": ["D"], "note": ""}, {"n": 3, "type": "single", "stem": "党的最高理想和最终目标是（", "options": [{"k": "B", "v": "实现共产主义）。"}, {"k": "A", "v": "实现全民富裕"}, {"k": "B", "v": "实现共产主义"}, {"k": "C", "v": "建立共产国际"}, {"k": "D", "v": "解放全人类"}], "correct": ["B"], "note": ""}, {"n": 4, "type": "single", "stem": "新时代党员必须践行（", "options": [{"k": "C", "v": "全心全意为人民服务）的党的根本宗旨。"}, {"k": "A", "v": "以人为本"}, {"k": "B", "v": "不断解放和发展社会生产力"}, {"k": "C", "v": "全心全意为人民服务"}, {"k": "D", "v": "实现共产主义"}], "correct": ["C"], "note": ""}, {"n": 5, "type": "single", "stem": "中国共产党是马克思列宁主义和中国（", "options": [{"k": "A", "v": "工人运动）相结合的产物。"}, {"k": "A", "v": "工人运动"}, {"k": "B", "v": "农民运动"}, {"k": "C", "v": "知识分子运动"}, {"k": "D", "v": "无产阶级革命"}], "correct": ["A"], "note": ""}, {"n": 6, "type": "single", "stem": "中国共产党第一次全国代表大会召开的时间是（", "options": [{"k": "C", "v": "1921年7月23日）。"}, {"k": "A", "v": "1921年7月1日"}, {"k": "B", "v": "1921年7月3日"}, {"k": "C", "v": "1921年7月23日"}, {"k": "D", "v": "1921年8月1日"}], "correct": ["C"], "note": ""}, {"n": 7, "type": "single", "stem": "当代中国最大的实际是正处于并将长期处于（", "options": [{"k": "C", "v": "社会主义初级阶段）。"}, {"k": "A", "v": "共产主义阶段"}, {"k": "B", "v": "社会主义一般阶段"}, {"k": "C", "v": "社会主义初级阶段"}, {"k": "D", "v": "共产主义低级阶段"}], "correct": ["C"], "note": ""}, {"n": 8, "type": "single", "stem": "凡是有正式党员（", "options": [{"k": "A", "v": "3）人以上的，都应当成立党的基层组织。"}, {"k": "A", "v": "3"}, {"k": "B", "v": "5"}, {"k": "C", "v": "7"}, {"k": "D", "v": "9"}], "correct": ["A"], "note": ""}, {"n": 9, "type": "single", "stem": "在党组织讨论决定对党员的党纪处分或者作出鉴定时，本人有权参加和进行（", "options": [{"k": "C", "v": "申辩）。"}, {"k": "A", "v": "决定"}, {"k": "B", "v": "讨论"}, {"k": "C", "v": "申辩"}, {"k": "D", "v": "辩护"}], "correct": ["C"], "note": ""}, {"n": 10, "type": "single", "stem": "党在任何时候都把（", "options": [{"k": "B", "v": "群众利益放在第一位），同群众同甘共苦，保持最密切的联系，不允许任何党员脱离群众，凌驾于群众之上。"}, {"k": "A", "v": "党的利益放在第一位"}, {"k": "B", "v": "群众利益放在第一位"}, {"k": "C", "v": "干部利益放在第一位"}, {"k": "D", "v": "个人利益放在第一位"}], "correct": ["B"], "note": ""}, {"n": 11, "type": "single", "stem": "党的一切工作，都是以（", "options": [{"k": "D", "v": "人民的根本利益）为最高准绳。"}, {"k": "A", "v": "改革开放"}, {"k": "B", "v": "经济发展"}, {"k": "C", "v": "社会和谐"}, {"k": "D", "v": "人民的根本利益"}], "correct": ["D"], "note": ""}, {"n": 12, "type": "fill", "segments": [{"t": "text", "v": "毛泽东思想活的灵魂有三个基本方面，即（"}, {"t": "ans", "v": "实事求是，群众路线，独立自主"}, {"t": "text", "v": "）。"}], "converted": true}, {"n": 13, "type": "single", "stem": "经过全党全国各族人民持续奋斗，我们实现了第一个百年奋斗目标，在中华大地上全面建成了（", "options": [{"k": "A", "v": "小康社会）。"}, {"k": "A", "v": "小康社会"}, {"k": "B", "v": "和谐社会"}, {"k": "C", "v": "社会主义社会"}, {"k": "D", "v": "共产主义社会"}], "correct": ["A"], "note": ""}, {"n": 14, "type": "single", "stem": "（", "options": [{"k": "B", "v": "人民民主）是社会主义的生命，是全面建设社会主义现代化国家的应有之义。"}, {"k": "A", "v": "改革开放"}, {"k": "B", "v": "人民民主"}, {"k": "C", "v": "生产力发展"}, {"k": "D", "v": "人与自然和谐共生"}], "correct": ["B"], "note": ""}, {"n": 15, "type": "single", "stem": "民主集中制既是（", "options": [{"k": "B", "v": "党的根本组织原则），也是群众路线在党的生活中运用。"}, {"k": "A", "v": "党的领导原则"}, {"k": "B", "v": "党的根本组织原则"}, {"k": "C", "v": "党的工作路线"}, {"k": "D", "v": "党的指导思想"}], "correct": ["B"], "note": ""}, {"n": 16, "type": "single", "stem": "习近平新时代中国特色社会主义思想的主要内容是“（", "options": [{"k": "D", "v": "十个）明确”“十四个坚持”“十三个方面成就”。"}, {"k": "A", "v": "四个"}, {"k": "B", "v": "六个"}, {"k": "C", "v": "八个"}, {"k": "D", "v": "十个"}], "correct": ["D"], "note": ""}, {"n": 17, "type": "single", "stem": "党的民主集中制的“四个服从”是指：党员个人服从党的组织，少数服从多数，（", "options": [{"k": "C", "v": "下级组织服从上级组织），全党各个组织和全体党员服从党的全国代表大会和中央委员会。"}, {"k": "A", "v": "党员服从干部"}, {"k": "B", "v": "委员会服从代表大会"}, {"k": "C", "v": "下级组织服从上级组织"}, {"k": "D", "v": "地方各级委员会服从中央委员会"}], "correct": ["C"], "note": ""}, {"n": 18, "type": "single", "stem": "党章规定什么样的人面向党旗宣誓：（", "options": [{"k": "B", "v": "预备党员）"}, {"k": "A", "v": "申请入党的人"}, {"k": "B", "v": "预备党员"}, {"k": "C", "v": "正式党员"}, {"k": "D", "v": "优秀党员"}], "correct": ["B"], "note": ""}, {"n": 19, "type": "single", "stem": "党的纪律处分有：（　）", "options": [{"k": "A", "v": "警告、严重警告、撤销党内外一切职务、留党察看、开除党籍"}, {"k": "B", "v": "警告、严重警告、撤销党内职务、留党察看、开除公职"}, {"k": "C", "v": "警告、严重警告、撤销党内职务、留党察看、开除党籍"}, {"k": "D", "v": "警告、严重警告、撤销党外职务、留党察看、开除党籍并开除公职"}], "correct": ["C"], "note": ""}, {"n": 20, "type": "single", "stem": "党的最高领导机关是：（", "options": [{"k": "B", "v": "党的全国代表大会和它所产生的中央委员会）"}, {"k": "A", "v": "党的中央委员会"}, {"k": "B", "v": "党的全国代表大会和它所产生的中央委员会"}, {"k": "C", "v": "党的各级委员会"}, {"k": "D", "v": "党的各级代表大会"}], "correct": ["B"], "note": ""}, {"n": 21, "type": "fill", "segments": [{"t": "text", "v": "政治体制改革的目标，是以完善（"}, {"t": "ans", "v": "人民代表大会"}, {"t": "text", "v": "）制度、共产党领导的（"}, {"t": "ans", "v": "多党合作"}, {"t": "text", "v": "）和（"}, {"t": "ans", "v": "政治协商"}, {"t": "text", "v": "）制度为主要内容，发展社会主义民主政治。"}], "converted": true}, {"n": 22, "type": "single", "stem": "中国特色社会主义最本质的特征是（", "options": [{"k": "D", "v": "中国共产党领导）。"}, {"k": "A", "v": "改革开放"}, {"k": "B", "v": "高质量发展"}, {"k": "C", "v": "严密的组织体系"}, {"k": "D", "v": "中国共产党领导"}], "correct": ["D"], "note": ""}, {"n": 23, "type": "single", "stem": "企业、农村、机关、学校、医院、科研院所、街道社区、社会组织、人民解放军连队和其他基层单位，凡是有正式党员（", "options": [{"k": "B", "v": "3人）以上的，都应当成立党的基层组织。"}, {"k": "A", "v": "2人"}, {"k": "B", "v": "3人"}, {"k": "C", "v": "5人"}, {"k": "D", "v": "10人"}], "correct": ["B"], "note": ""}, {"n": 24, "type": "single", "stem": "党员的先进性，党员与一般群众的根本区别，就在于党员具有高度的（", "options": [{"k": "B", "v": "共产主义觉悟）。"}, {"k": "A", "v": "组织纪律性"}, {"k": "B", "v": "共产主义觉悟"}, {"k": "C", "v": "历史使命感与责任感"}, {"k": "D", "v": "全心全意为人民服务的品质"}], "correct": ["B"], "note": ""}, {"n": 25, "type": "single", "stem": "标志着我国工人阶级与资产阶级矛盾已经基本解决的事件是（", "options": [{"k": "B", "v": "私营工商业的改造结束）。"}, {"k": "A", "v": "中华人民共和国成立"}, {"k": "B", "v": "私营工商业的改造结束"}, {"k": "C", "v": "第一届全国人民代表大会召开"}, {"k": "D", "v": "中共八大召开"}], "correct": ["B"], "note": ""}, {"n": 26, "type": "single", "stem": "党能否得到最广大人民群众的信任和拥护的根本条件是（", "options": [{"k": "C", "v": "党的先进性）。"}, {"k": "A", "v": "党的宗旨"}, {"k": "B", "v": "党的指导思想"}, {"k": "C", "v": "党的先进性"}, {"k": "D", "v": "党的奋斗目标"}], "correct": ["C"], "note": ""}, {"n": 27, "type": "fill", "segments": [{"t": "text", "v": "民主集中制既是（"}, {"t": "ans", "v": "党的根本组织原则"}, {"t": "text", "v": "），也是群众路线在党的生活中运用。（注：本题与第9题重复，答案相同。）"}], "converted": true}]}, {"type": "multi", "title": "三、多选题", "questions": [{"n": 1, "type": "multi", "stem": "讲政治首先要做到“两个维护”，具体是指：（　）", "options": [{"k": "B", "v": "坚决维护习近平总书记党中央的核心、全党的核心地位"}, {"k": "C", "v": "坚决维护党中央权威和集中统一领导"}], "correct": ["B", "C"], "note": ""}, {"n": 2, "type": "multi", "stem": "毛泽东思想的活的灵魂是：（　）", "options": [{"k": "A", "v": "实事求是"}, {"k": "B", "v": "群众路线"}, {"k": "C", "v": "独立自主"}], "correct": ["A", "B", "C"], "note": ""}, {"n": 3, "type": "multi", "stem": "中国特色社会主义事业总体布局是全面推进：（　）", "options": [{"k": "A", "v": "经济建设"}, {"k": "B", "v": "政治建设"}, {"k": "C", "v": "文化建设"}, {"k": "D", "v": "社会建设、生态文明建设"}], "correct": ["A", "B", "C", "D"], "note": ""}, {"n": 4, "type": "multi", "stem": "中国共产党党员的基本条件是：（　）", "options": [{"k": "A", "v": "中国工人阶级的、有共产主义觉悟的先锋战士"}, {"k": "B", "v": "必须全心全意为人民服务，不惜牺牲个人的一切，为实现共产主义奋斗终身"}, {"k": "D", "v": "永远是劳动人民的普通一员"}], "correct": ["A", "B", "D"], "note": "C“必须经过党的支部大会讨论通过”是接收党员的程序，不是党员的基本条件"}, {"n": 5, "type": "multi", "stem": "从申请入党到成为一名共产党员必须经过的程序是：（　）", "options": [{"k": "A", "v": "被确定为入党积极分子"}, {"k": "B", "v": "被确定为发展对象"}, {"k": "C", "v": "进行政治审查"}, {"k": "D", "v": "预备党员的转正"}], "correct": ["A", "B", "C", "D"], "note": ""}, {"n": 6, "type": "multi", "stem": "关于预备党员转正的说法正确的有：（　）", "options": [{"k": "B", "v": "预备党员在预备期间认真履行党员义务，具备党员条件的，应当按期转为正式党员"}, {"k": "C", "v": "预备党员转正必须经过支部大会讨论通过和上级党组织批准"}, {"k": "D", "v": "预备党员转正必须由本人提出转正申请"}], "correct": ["B", "C", "D"], "note": "A错误：预备期满不等于自动转正，必须经支部大会讨论通过和上级党组织批准"}, {"n": 7, "type": "multi", "stem": "关于马克思列宁主义的正确观点是：（　）", "options": [{"k": "A", "v": "揭示了人类社会历史发展的规律"}, {"k": "B", "v": "它的基本原则是正确的"}, {"k": "D", "v": "它具有强大的生命力"}], "correct": ["A", "B", "D"], "note": "C错误：不能说它的所有观点都是放之四海而皆准的真理"}, {"n": 8, "type": "multi", "stem": "我国的社会主义建设：（　）", "options": [{"k": "A", "v": "必须从我国的基本国情出发"}, {"k": "B", "v": "走中国特色社会主义道路"}], "correct": ["A", "B"], "note": ""}, {"n": 9, "type": "multi", "stem": "我们各项工作的总的出发点和检验标准是：（　）", "options": [{"k": "A", "v": "有利于发展社会主义社会的生产力"}, {"k": "B", "v": "有利于增强社会主义国家的综合国力"}, {"k": "D", "v": "有利于提高人民的生活水平"}], "correct": ["A", "B", "D"], "note": "即“三个有利于”标准"}, {"n": 10, "type": "multi", "stem": "党章规定的党的建设必须坚决实现的基本要求包括：（　）", "options": [{"k": "A", "v": "坚持党的基本路线"}, {"k": "B", "v": "坚持新时代党的组织路线"}, {"k": "C", "v": "坚持全心全意为人民服务"}, {"k": "D", "v": "坚持民主集中制"}], "correct": ["A", "B", "C", "D"], "note": ""}]}, {"type": "judge", "title": "四、判断题", "questions": [{"n": 1, "type": "judge", "stem": "中国共产党高度重视理论创新，坚持用党的创新理论武装党员干部头脑、团结凝聚人民。", "correct": "√", "note": ""}, {"n": 2, "type": "judge", "stem": "习近平新时代中国特色社会主义思想，是对马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观的继承和发展，是马克思主义中国化最新成果。", "correct": "√", "note": ""}, {"n": 3, "type": "judge", "stem": "党的历次代表大会都对党章作出了修改。", "correct": "×", "note": "并非每次党代会都修改党章，如1927年五大未在大会上修改党章，党章修正案是会后由中央政治局会议通过的。"}, {"n": 4, "type": "judge", "stem": "中国特色社会主义是由道路、理论体系、制度和文化四位一体构成的。", "correct": "√", "note": ""}, {"n": 5, "type": "judge", "stem": "在新的历史条件下，我们党面临着执政考验、改革开放考验、内部环境考验、外部环境考验这“四大考验”。", "correct": "×", "note": "“四大考验”是执政考验、改革开放考验、市场经济考验、外部环境考验。"}, {"n": 6, "type": "judge", "stem": "按时交纳党费是党员的权利。", "correct": "×", "note": "按时交纳党费是党员应尽的义务，不是权利。"}, {"n": 7, "type": "judge", "stem": "我们实现了第一个百年奋斗目标，在中华大地上全面建成了小康社会。", "correct": "√", "note": ""}, {"n": 8, "type": "judge", "stem": "每个党员都必须接受群众的监督。", "correct": "√", "note": ""}, {"n": 9, "type": "judge", "stem": "党员如果没有正当理由，连续6个月不参加党的组织生活，或不交纳党费，或不做党所分配的工作，就被认为是自动退党。", "correct": "√", "note": ""}, {"n": 10, "type": "judge", "stem": "中国共产党领导人民打江山、守江山，守的是人民的心。", "correct": "√", "note": ""}, {"n": 11, "type": "judge", "stem": "青年大学生要树立正确的世界观、人生观和价值观，保持坚定而正确的政治方向。", "correct": "√", "note": ""}, {"n": 12, "type": "judge", "stem": "在组织上先入党，在思想上后入党。", "correct": "×", "note": "必须做到思想上先入党，真正解决思想入党的问题；只在组织上入党、思想上没有入党是不合格的。"}]}, {"type": "essay", "title": "五、简答与论述题", "questions": [{"n": 1, "type": "essay", "q": "请简答中国共产党的性质。", "answer": "参考答案：中国共产党是中国工人阶级的先锋队，同时是中国人民和中华民族的先锋队，是中国特色社会主义事业的领导核心，代表中国先进生产力的发展要求，代表中国先进文化的前进方向，代表中国最广大人民的根本利益。党的最高理想和最终目标是实现共产主义。\n具体理解：一是“两个先锋队”——党以中国工人阶级为阶级基础，是工人阶级的先锋队；同时党又代表全体中国人民和整个中华民族的利益，是中国人民和中华民族的先锋队。二是“一个领导核心”——党是中国特色社会主义事业的领导核心，中国共产党领导是中国特色社会主义最本质的特征。三是“三个代表”——党始终代表中国先进生产力的发展要求、中国先进文化的前进方向、中国最广大人民的根本利益，这是党的立党之本、执政之基、力量之源。"}, {"n": 2, "type": "essay", "q": "申请入党必须具备的基本条件有哪些？", "answer": "参考答案：根据党章第一条规定：年满十八岁的中国工人、农民、军人、知识分子和其他社会阶层的先进分子，承认党的纲领和章程，愿意参加党的一个组织并在其中积极工作、执行党的决议和按期交纳党费的，可以申请加入中国共产党。\n具体包括六个方面：①年龄条件——年满18周岁；②成分条件——中国工人、农民、军人、知识分子和其他社会阶层的先进分子；③政治条件——承认党的纲领和章程；④组织条件——愿意参加党的一个组织并在其中积极工作；⑤纪律条件——愿意执行党的决议；⑥交纳党费条件——愿意按期交纳党费。"}, {"n": 3, "type": "essay", "q": "入党积极分子如何争取早日成为一名合格的共产党员？", "answer": "参考答案：争取早日成为一名合格的共产党员，是每一名入党积极分子的努力方向，应从以下几个方面严格要求自己：\n一、端正入党动机，做到思想上入党。要认真学习马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观和习近平新时代中国特色社会主义思想，学习党章和党的基本知识，树立共产主义远大理想和中国特色社会主义共同理想，解决好“为什么入党”的根本问题，把全心全意为人民服务作为入党的唯一动机。\n二、以党员标准严格要求自己。要对照党章规定的党员条件和义务找差距、明方向，在思想上政治上行动上同党中央保持高度一致，增强“四个意识”、坚定“四个自信”、做到“两个维护”，严守党的纪律特别是政治纪律和政治规矩。\n三、在学习、工作和生活中发挥先锋模范作用。作为大学生，要勤奋学习、刻苦钻研，学好专业本领；积极参加社会实践和志愿服务，热心为同学和群众办实事、做好事；在关键时刻和急难险重任务面前能够站得出来、冲得上去，以实际行动赢得党组织和群众的认可。\n四、自觉接受党组织的培养、教育和考察。要主动向党组织汇报思想、学习和工作情况，积极参加党组织的培训和活动，认真完成党组织分配的任务，正确对待党组织的考验，勇于克服缺点、改正不足，持之以恒、久久为功。\n总之，入党积极分子只有把思想入党和组织入党统一起来，以实际行动践行党的宗旨，才能早日成为一名合格的共产党员。"}, {"n": 4, "type": "essay", "q": "申请入党的人在年龄上必须具备年满18岁的条件，其目的是为了保证党员质量。（5分）", "answer": "参考答案：这一说法是正确的。党章第一条明确规定，申请入党的人必须年满十八岁。作出这一规定，是因为18岁是我国公民的成年年龄界限，标志着一个人已经成年，世界观、人生观、价值观基本形成，具备了比较成熟的政治判断能力和独立思考能力，能够慎重地作出政治选择，并对自己的选择负责。把年满18岁作为申请入党的基本条件，有利于从源头上保证党员队伍的质量，维护党的先进性和纯洁性。当然，保证党员质量还需要靠严格的培养、教育和考察程序，但年龄条件是不可缺少的第一道关口。"}, {"n": 5, "type": "essay", "q": "党除了民族的利益，没有自己的特殊利益，没有自己的特权。（5分）", "answer": "参考答案：这一说法不准确。第一，表述的对象不准确。党章总纲明确指出：“党除了工人阶级和最广大人民群众的利益，没有自己特殊的利益。”党代表的是工人阶级和最广大人民群众的利益，而不只是“民族的利益”，原题把党的利益对象作了缩小和改变。第二，关于特权问题，党章规定：中国共产党党员永远是劳动人民的普通一员；除了法律和政策规定范围内的个人利益和工作职权以外，所有共产党员都不得谋求任何私利和特权。\n所以，原说法中“党没有自己的特殊利益、党员不能搞特权”的精神实质是对的，但表述不准确、不完整：党在任何时候都把群众利益放在第一位，同群众同甘共苦，保持最密切的联系，坚持权为民所用、情为民所系、利为民所谋，不允许任何党员脱离群众、凌驾于群众之上。"}, {"n": 6, "type": "essay", "q": "廉洁纪律是最重要、最根本、最关键的纪律。（5分）", "answer": "参考答案：这一说法是错误的。党的纪律包括政治纪律、组织纪律、廉洁纪律、群众纪律、工作纪律、生活纪律六大纪律，其中政治纪律是党最根本、最重要的纪律，是最重要、最根本、最关键的纪律；遵守党的政治纪律，是遵守党的全部纪律的基础。廉洁纪律是党员干部廉洁用权、廉洁自律的行为规则，对于保持党的清正廉洁十分重要，但它不能取代政治纪律的首要地位。把廉洁纪律说成“最重要、最根本、最关键的纪律”，混淆了六大纪律的地位和作用，是不正确的。"}, {"n": 7, "type": "essay", "q": "怎样理解把习近平新时代中国特色社会主义思想同马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观一道确立为党的指导思想的重大意义？（8分）", "answer": "参考答案：①习近平新时代中国特色社会主义思想是马克思主义中国化最新成果，是当代中国马克思主义、二十一世纪马克思主义，实现了马克思主义中国化新的飞跃。把它确立为党的指导思想，是党的指导思想又一次与时俱进，体现了我们党理论上的清醒和自信。\n②它系统回答了新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义等重大时代课题，为新时代党和国家事业发展、为实现中华民族伟大复兴提供了根本遵循和行动指南，是全党全国人民团结奋斗的共同思想基础。\n③党的指导思想是一个整体。马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想一脉相承又与时俱进，统一于中国革命、建设、改革的伟大实践。一道确立为党的指导思想，有利于保持党的指导思想的连续性和稳定性，保证全党思想统一、步调一致。\n④对于入党积极分子来说，就是要自觉用习近平新时代中国特色社会主义思想武装头脑、指导实践，做到真学真懂真信真用，不断增强政治认同、思想认同、理论认同、情感认同。"}, {"n": 8, "type": "essay", "q": "党在社会主义初级阶段的基本路线。（7分）", "answer": "参考答案：党在社会主义初级阶段的基本路线是：领导和团结全国各族人民，以经济建设为中心，坚持四项基本原则，坚持改革开放，自力更生，艰苦创业，为把我国建设成为富强民主文明和谐美丽的社会主义现代化强国而奋斗。其核心内容是“一个中心、两个基本点”，即以经济建设为中心，坚持四项基本原则，坚持改革开放。"}, {"n": 9, "type": "essay", "q": "结合实际，谈谈如何认真学习党章，自觉遵守党章，切实贯彻党章，坚决维护党章。（10分）", "answer": "参考答案：党章是党的总章程，是党的根本大法，是全党必须遵循的总规矩。结合实际，应从四个方面下功夫：\n（1）认真学习党章。要原原本本学、逐章逐条学，把学习党章作为必修课、基本功，全面掌握党的性质、宗旨、指导思想、奋斗目标和党员的权利义务、党的纪律等基本内容，真正做到学懂弄通、入脑入心。\n（2）自觉遵守党章。要以党章为镜，时时处处用党员标准要求自己，自觉履行党员义务，严守党的纪律特别是政治纪律和政治规矩，在思想上政治上行动上同党中央保持高度一致，坚决做到“两个维护”。\n（3）切实贯彻党章。要把党章的要求落实到学习、工作和生活的实际行动中：作为大学生，要刻苦学习、立志成才，积极参加社会实践和志愿服务，发挥先锋模范作用，以实际行动践行全心全意为人民服务的宗旨。\n（4）坚决维护党章。要牢固树立党章意识，自觉维护党章的权威性和严肃性，敢于同一切违反党章、破坏党的纪律的行为作斗争，做党章的忠实崇尚者、自觉遵守者、坚定捍卫者。"}, {"n": 10, "type": "essay", "q": "伟大的共产主义战士雷锋曾经说过：“我觉得人生在世，只有勤劳，发奋图强，用自己的双手创造财富，为人类的解放事业——共产主义贡献自己的一切，这才是最幸福的。”请结合对雷锋这段话的理解，谈谈应如何确立自己的人生追求。（10分）", "answer": "参考答案：雷锋这段话集中体现了一名共产主义战士的人生观和价值观：人生的价值不在于索取，而在于勤劳奋斗，在于为共产主义事业和人民的利益贡献自己的一切；把为人民服务、为人类解放事业奋斗作为最大的幸福。这与党全心全意为人民服务的宗旨完全一致。\n结合这段话，应从以下方面确立自己的人生追求：\n（1）树立远大理想。把共产主义远大理想和中国特色社会主义共同理想作为自己的人生追求，把个人的前途命运同国家、民族、人民的前途命运紧密联系在一起，做到心中有信仰、脚下有力量。\n（2）坚持勤劳奋斗。像雷锋那样勤劳、发奋图强，用自己的双手创造财富、创造价值。在学习和工作中勤奋刻苦、精益求精，做一颗永不生锈的“螺丝钉”，在平凡的岗位上作出不平凡的贡献。\n（3）甘于无私奉献。坚持全心全意为人民服务，从身边小事做起，热心帮助他人、服务社会，积极参加志愿服务，在奉献中实现人生价值、收获真正的幸福。\n（4）把有限的生命投入到无限的为人民服务之中。自觉以雷锋为榜样，以党员标准严格要求自己，争取早日加入中国共产党，为党和人民的事业奋斗终身。"}, {"n": 11, "type": "essay", "q": "在新的历史时期，为什么要加强党的纪律？", "answer": "参考答案：①党的纪律是党的各级组织和全体党员必须遵守的行为规则，是维护党的团结统一、完成党的任务的保证。纪律严明是党的优良传统和独特优势，是我们党区别于其他政党的重要标志。\n②加强党的纪律，是保持党的先进性和纯洁性的必然要求。只有严明纪律，才能统一全党的意志和行动，使党始终成为中国特色社会主义事业的坚强领导核心。\n③在新的历史时期，我们党面临长期执政考验、改革开放考验、市场经济考验、外部环境考验，面临精神懈怠危险、能力不足危险、脱离群众危险、消极腐败危险，管党治党的任务比以往任何时候都更加繁重、更加紧迫，必须把纪律建设摆在更加突出的位置。\n④加强党的纪律，是全面从严治党的治本之策。要把纪律挺在前面，坚持纪严于法、纪在法前，使全体党员知敬畏、存戒惧、守底线，习惯在受监督和约束的环境中工作生活。\n⑤只有加强党的纪律，才能保证党的路线方针政策和党中央决策部署得到坚决贯彻执行，不断增强党的创造力、凝聚力、战斗力，确保党始终走在时代前列。"}, {"n": 12, "type": "essay", "q": "联系实际谈谈怎样以实际行动加入中国共产党？", "answer": "参考答案：加入中国共产党，不能只停留在口头上和愿望上，必须落实到实际行动中。结合实际，我认为应从以下几个方面努力：\n一、加强理论学习，端正入党动机。要认真学习党章、党的基本知识和党的创新理论，积极参加党组织的培训，如实向党组织汇报思想，从根本上解决“为什么入党”的问题，树立全心全意为人民服务的思想，做到思想上先入党。\n二、刻苦学习，立志成才。作为学生，首要任务是学习。要勤奋钻研专业知识，积极参加学术科研和社会实践，努力成为德智体美劳全面发展的社会主义建设者和接班人，用过硬的本领为将来服务人民、报效祖国打下基础。\n三、以党员标准严格要求自己，在行动中发挥先锋模范作用。要在日常学习、生活和工作中带头遵纪守法、团结同学、乐于助人，积极参加志愿服务和社会公益活动，在集体需要和关键时刻能够挺身而出，以实际行动赢得群众的认可。\n四、自觉接受党组织的培养和考验。要主动参加党的组织活动，认真完成党组织分配的任务，正确对待党组织的考验和群众的意见，勇于开展批评和自我批评，不断克服缺点、改正不足。\n总之，我将把申请入党的过程作为锻炼自己、提高自己的过程，以实际行动争取早日加入中国共产党，为实现中华民族伟大复兴的中国梦贡献自己的力量。"}]}]}];
+let mode = 'study';
+const state = {}; // qid -> {done:bool, right:bool, blanks:[bool...]}
+
+const app = document.getElementById('app');
+document.getElementById('mStudy').onclick=()=>setMode('study');
+document.getElementById('mExam').onclick=()=>setMode('exam');
+document.getElementById('resetBtn').onclick=()=>{ for(const k in state) delete state[k]; render(); };
+function setMode(m){ mode=m;
+  document.getElementById('mStudy').classList.toggle('on', m==='study');
+  document.getElementById('mExam').classList.toggle('on', m==='exam');
+  render(); }
+function norm(s){ return (s||'').replace(/[\s，。；：、·""''「」『』（）()《》〈〉!?！？~～\-—…]/g,''); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function totals(){
+  let total=0, done=0, right=0;
+  DATA.forEach((s,si)=>{
+    s.sections.forEach((sec,ci)=>sec.questions.forEach(q=>{
+      const qid=si+'-'+ci+'-'+q.n;
+      if(q.type==='fill'){ const n=q.segments.filter(g=>g.t==='ans').length; total+=n;
+        const st=state[qid]; if(st&&st.blanks){ st.blanks.forEach(b=>{ if(b!==null&&b!==undefined){done++; if(b)right++;} }); } }
+      else if(q.type!=='essay'){ total++; const st=state[qid]; if(st&&st.done){done++; if(st.right)right++;} }
+    })); });
+  return {total,done,right};
+}
+function updateScore(){
+  const bar=document.getElementById('scoreBar');
+  if(mode!=='exam'){ bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  const t=totals();
+  document.getElementById('sDone').textContent=t.done;
+  document.getElementById('sTotal').textContent=t.total;
+  document.getElementById('sRight').textContent=t.right;
+  document.getElementById('sRate').textContent=t.done? Math.round(t.right/t.done*100)+'%' : '-';
+}
+
+function render(){
+  app.innerHTML='';
+  DATA.forEach((s,si)=>{
+    const h=document.createElement('h2'); h.className='set'; h.textContent=s.subtitle; app.appendChild(h);
+    s.sections.forEach((sec,ci)=>{
+      const sh=document.createElement('h3'); sh.className='sec'; sh.textContent=sec.title; app.appendChild(sh);
+      sec.questions.forEach(q=>{
+        app.appendChild(mode==='study'? studyCard(q) : examCard(q, si+'-'+ci+'-'+q.n));
+      });
+    });
+  });
+  updateScore();
+}
+
+function studyCard(q){
+  const c=document.createElement('div'); c.className='card';
+  if(q.type==='fill'){
+    let html='<span class="qn">'+q.n+'.</span>';
+    q.segments.forEach(g=>{ html += g.t==='ans' ? '<span class="ans">'+esc(g.v)+'</span>' : esc(g.v); });
+    c.innerHTML=html;
+  } else if(q.type==='single'||q.type==='multi'){
+    let html='<span class="qn">'+q.n+'.</span>'+esc(q.stem)+' <span class="ans">答案：'+q.correct.join('、')+'</span>';
+    html+='<div class="opts">'+q.options.map(o=>'<div class="opt'+(q.correct.includes(o.k)?' right':'')+'"><span class="k">'+o.k+'.</span>'+esc(o.v)+'</div>').join('')+'</div>';
+    if(q.note) html+='<div class="note">'+esc(q.note)+'</div>';
+    c.innerHTML=html;
+  } else if(q.type==='judge'){
+    c.innerHTML='<span class="qn">'+q.n+'.</span>'+esc(q.stem)+' <span class="ans">（'+q.correct+'）</span>'+(q.note?'<div class="note">注：'+esc(q.note)+'</div>':'');
+  } else {
+    c.innerHTML='<span class="qn">'+q.n+'.</span>'+esc(q.q)+'<div class="essay-ans show">'+esc(q.answer)+'</div>';
+  }
+  return c;
+}
+
+function examCard(q, qid){
+  const c=document.createElement('div'); c.className='card exam';
+  if(q.type==='fill'){
+    const st=state[qid]||(state[qid]={blanks:[]});
+    let html='<span class="qn">'+q.n+'.</span>';
+    let bi=0;
+    q.segments.forEach(g=>{
+      if(g.t==='ans'){
+        const w=Math.max(4, Math.min(18, g.v.length+2));
+        html+='<input class="blank" data-bi="'+bi+'" style="width:'+(w*1.05)+'em" placeholder="填空" autocomplete="off"><span class="reveal" data-rv="'+bi+'" style="display:none"></span>';
+        bi++;
+      } else html+=esc(g.v);
+    });
+    html+='<div class="hint">填好一个空，按回车或点该题下方按钮，立刻显示对错和答案</div><button class="submit">检查这一题</button><div class="fb"></div>';
+    c.innerHTML=html;
+    const inputs=[...c.querySelectorAll('input.blank')];
+    const check=()=>{
+      let allRight=true, any=false;
+      inputs.forEach(inp=>{
+        const i=+inp.dataset.bi;
+        const ans=q.segments.filter(g=>g.t==='ans')[i].v;
+        const rv=c.querySelector('[data-rv="'+i+'"]');
+        if(!inp.value.trim()){ return; }
+        any=true;
+        const ok=norm(inp.value)===norm(ans);
+        st.blanks[i]=ok;
+        inp.classList.toggle('right',ok); inp.classList.toggle('wrong',!ok);
+        rv.style.display='inline'; rv.textContent='答案：'+ans;
+        if(!ok) allRight=false;
+      });
+      const fb=c.querySelector('.fb');
+      if(any){ fb.className='fb '+(allRight?'ok':'bad'); fb.textContent=allRight?'✓ 全对':'✗ 有错，红色即正确答案，再记一遍'; }
+      updateScore();
+    };
+    inputs.forEach(inp=>inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); check(); } }));
+    c.querySelector('.submit').onclick=check;
+  }
+  else if(q.type==='single'||q.type==='multi'){
+    const st=state[qid]||(state[qid]={done:false,right:false});
+    let html='<span class="qn">'+q.n+'.</span>'+esc(q.stem);
+    html+='<div class="opts">'+q.options.map(o=>'<button class="opt" data-k="'+o.k+'"><span class="k">'+o.k+'.</span>'+esc(o.v)+'</button>').join('')+'</div>';
+    if(q.type==='multi') html+='<button class="submit">提交</button>';
+    html+='<div class="fb"></div>'+(q.note?'<div class="note" style="display:none">注：'+esc(q.note)+'</div>':'');
+    c.innerHTML=html;
+    const opts=[...c.querySelectorAll('.opt')];
+    const fb=c.querySelector('.fb');
+    const finish=(picked)=>{
+      st.done=true;
+      const right=picked.length===q.correct.length && picked.every(k=>q.correct.includes(k));
+      st.right=right;
+      opts.forEach(o=>{ const k=o.dataset.k;
+        o.disabled=true; o.classList.remove('sel');
+        if(q.correct.includes(k)) o.classList.add('right');
+        else if(picked.includes(k)) o.classList.add('wrong'); else o.classList.add('dim');
+      });
+      fb.className='fb '+(right?'ok':'bad');
+      fb.innerHTML=right?'✓ 答对了':'✗ 答错了，正确答案：<span class="corr">'+q.correct.join('、')+'</span>';
+      const nt=c.querySelector('.note'); if(nt) nt.style.display='block';
+      updateScore();
+    };
+    if(q.type==='single'){
+      opts.forEach(o=>o.onclick=()=>{ if(!st.done) finish([o.dataset.k]); });
+    } else {
+      const picked=new Set();
+      opts.forEach(o=>o.onclick=()=>{ if(st.done) return;
+        const k=o.dataset.k;
+        if(picked.has(k)){ picked.delete(k); o.classList.remove('sel'); } else { picked.add(k); o.classList.add('sel'); } });
+      c.querySelector('.submit').onclick=()=>{ if(!st.done&&picked.size) finish([...picked]); };
+    }
+  }
+  else if(q.type==='judge'){
+    const st=state[qid]||(state[qid]={done:false,right:false});
+    c.innerHTML='<span class="qn">'+q.n+'.</span>'+esc(q.stem)+
+      '<div class="jbtns"><button data-v="√">√ 正确</button><button data-v="×">× 错误</button></div><div class="fb"></div>'+
+      (q.note?'<div class="note" style="display:none">注：'+esc(q.note)+'</div>':'');
+    const fb=c.querySelector('.fb');
+    c.querySelectorAll('.jbtns button').forEach(b=>b.onclick=()=>{
+      if(st.done) return;
+      st.done=true; st.right=(b.dataset.v===q.correct);
+      c.querySelectorAll('.jbtns button').forEach(x=>{
+        x.disabled=true;
+        if(x.dataset.v===q.correct) x.classList.add('right');
+        else if(x===b) x.classList.add('wrong');
+      });
+      fb.className='fb '+(st.right?'ok':'bad');
+      fb.innerHTML=st.right?'✓ 答对了':'✗ 答错了，正确答案：<span class="corr">'+q.correct+'</span>';
+      const nt=c.querySelector('.note'); if(nt) nt.style.display='block';
+      updateScore();
+    });
+  }
+  else {
+    c.innerHTML='<span class="qn">'+q.n+'.</span>'+esc(q.q)+
+      '<br><button class="abtn">显示参考答案</button><div class="essay-ans">'+esc(q.answer)+'</div>';
+    const btn=c.querySelector('.abtn'), box=c.querySelector('.essay-ans');
+    btn.onclick=()=>{ box.classList.toggle('show'); btn.textContent=box.classList.contains('show')?'收起参考答案':'显示参考答案'; };
+  }
+  return c;
+}
+render();
+</script>
+</body>
+</html>
