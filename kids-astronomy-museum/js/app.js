@@ -254,14 +254,26 @@
   });
 
   // ==================== 科技馆展项控制功能 ====================
+  function enterHubAfterGate() {
+    goHub(false);
+    SpaceAudio.speak("welcome_enter");
+    // 进入主流程后开始用眼健康计时（连续使用 15 分钟弹休息提示）
+    if (window.MomoFamily) MomoFamily.startSessionTimer();
+  }
+
   function enterFromAttract(e) {
     if (!attractScreen.classList.contains("active")) return;
     SpaceAudio.ensureContext();
     SpaceAudio.playFanfare();
     if (e && e.clientX) burstParticles(e.clientX, e.clientY, 26);
     attractScreen.classList.remove("active");
-    goHub(false);
-    SpaceAudio.speak("welcome_enter");
+    // 增补流程：吸引屏之后先过分龄选择（已选过年龄则直接进大厅）
+    if (window.MomoFamily && MomoFamily.needsAgeSelection()) {
+      MomoFamily.showAgeScreen(enterHubAfterGate);
+      SpaceAudio.speak("小朋友，你上小班、中班还是大班呀？请爸爸妈妈帮忙，在屏幕上选一选吧。");
+    } else {
+      enterHubAfterGate();
+    }
     resetIdleTimer();
   }
 
@@ -273,6 +285,7 @@
 
   function resetKioskToAttract() {
     SpaceAudio.stopSpeech();
+    if (window.MomoFamily) MomoFamily.stopSessionTimer();
     earnedBadges.clear();
     celebrationShown = false;
     celebrationModal.classList.add("hidden");

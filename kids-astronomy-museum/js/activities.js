@@ -100,6 +100,55 @@ const SpaceActivities = (() => {
     },
   ];
 
+  // ==================== 分龄分级数据（一级=小班：讲解更短、操作更简单；二级=中班/大班：完整版） ====================
+  // 语音沿用现有 45 段录音资产不新增，分级体现在屏幕文字深度与互动复杂度上。
+  const Fam = () => window.MomoFamily || null;
+  function tier() {
+    const f = Fam();
+    return f ? f.tier() : 2;
+  }
+  function ageGroup() {
+    const f = Fam();
+    return f ? f.group() : null;
+  }
+
+  const PLANET_EASY = {
+    sun: { story: "我是太阳，圆圆的大火球，给你们送来光和温暖。", toy: "太阳戴墨镜啦！记住，不能盯着太阳看哦。" },
+    mercury: { story: "我是水星，个头最小，跑得最快。", toy: "水星跑得飞快，是跑步冠军！" },
+    venus: { story: "我是金星，夜空里最亮的星星。", toy: "金星一闪一闪，亮晶晶。" },
+    earth: { story: "我是地球，蓝蓝的，是我们共同的家。", toy: "下雨啦，小树发芽啦！" },
+    mars: { story: "我是火星，红红的沙漠星球。", toy: "火星车出发，去火星上散步啦！" },
+    jupiter: { story: "我是木星，个头最大最大。", toy: "大红斑是木星上的一场大风暴。" },
+    saturn: { story: "我是土星，戴着漂亮的大光环。", toy: "光环转呀转，冰晶在跳舞。" },
+    uranus: { story: "我是天王星，躺着转圈圈。", toy: "天王星侧着身子转，好有趣！" },
+    neptune: { story: "我是海王星，住得最远，蓝蓝的。", toy: "给海王星围上暖暖的围巾吧。" },
+  };
+
+  const PHASE_EASY = {
+    new: "月亮躲起来啦，夜空里看不见它。",
+    crescent: "弯弯的月牙，像一艘小船。",
+    half: "月亮亮了一半，像半块甜甜的西瓜。",
+    full: "圆圆的满月像玉盘，上面住着玉兔。",
+  };
+
+  const CONST_EASY = {
+    bear: "点一点发光的星星，连出一把大勺子。",
+    lion: "点一点发光的星星，变出一头大狮子。",
+    swan: "点一点发光的星星，变出一只白天鹅。",
+  };
+
+  const CHALLENGE = {
+    solar: "⭐ 大班小任务：先点一点个头最小的水星，再点一点个头最大的木星！",
+    daynight: "⭐ 大班小任务：不用按钮，自己慢慢拖动滑块，把白天变成黑夜！",
+    moon: "⭐ 大班小任务：看完四种月亮，再说一说今晚的月亮像哪一种！",
+    rocket: "⭐ 大班小任务：自己选一套颜色，再把能量全部加满！",
+    stars: "⭐ 大班小任务：连完以后说一说，北斗七星像什么？",
+  };
+
+  function challengeHTML(zone) {
+    return ageGroup() === "da" ? `<p class="zone-challenge">${CHALLENGE[zone]}</p>` : "";
+  }
+
   const CONSTELLATIONS = [
     {
       id: "bear",
@@ -187,12 +236,14 @@ const SpaceActivities = (() => {
 
   // ==================== 1. 星球游乐园 ====================
   function renderSolar(mount, ctxApi) {
+    const T = tier();
+    const badgeNeed = T === 1 ? 2 : 3; // 一级：认识 2 颗星即可得勋章；二级：3 颗
     let currentIdx = 3;
     let toyActive = false;
     const visited = new Set(["earth"]);
 
     mount.innerHTML = `
-      <div class="zone-panel solar-layout">
+      <div class="zone-panel solar-layout" data-tier="${T}">
         <div class="planet-stage">
           <div class="planet-hero-box" id="planet-poke-area">
             <div class="planet-hero-svg" id="planet-hero-svg"></div>
@@ -205,6 +256,7 @@ const SpaceActivities = (() => {
             </div>
             <p class="planet-story" id="planet-story"></p>
             <button class="planet-toy-btn" id="planet-toy-btn" type="button"></button>
+            ${challengeHTML("solar")}
           </div>
         </div>
         <div class="planet-carousel" id="planet-carousel">
@@ -228,12 +280,17 @@ const SpaceActivities = (() => {
     const pokeArea = mount.querySelector("#planet-poke-area");
     const thumbs = mount.querySelectorAll(".planet-thumb");
 
+    function storyText(p, toy) {
+      if (T === 1) return toy ? PLANET_EASY[p.id].toy : PLANET_EASY[p.id].story;
+      return toy ? p.toyStory : p.story;
+    }
+
     function updateView(speakIntro = true) {
       const p = PLANETS[currentIdx];
       heroSvg.innerHTML = SpaceArt.planetSVG(p.id, toyActive ? "laugh" : "happy", toyActive);
       nameEl.textContent = p.name;
       nickEl.textContent = p.nick;
-      storyEl.textContent = toyActive ? p.toyStory : p.story;
+      storyEl.textContent = storyText(p, toyActive);
       toyBtn.textContent = p.toyBtn;
 
       thumbs.forEach((btn, i) => btn.classList.toggle("active", i === currentIdx));
@@ -257,11 +314,11 @@ const SpaceActivities = (() => {
       ctxApi.burstParticles(bx, by, 18);
 
       heroSvg.innerHTML = SpaceArt.planetSVG(p.id, "laugh", true);
-      storyEl.textContent = p.toyStory;
+      storyEl.textContent = storyText(p, true);
       SpaceAudio.speak(p.toyKey);
 
       visited.add(p.id);
-      if (visited.size >= 3) {
+      if (visited.size >= badgeNeed) {
         ctxApi.awardBadge("solar");
       }
     }
@@ -277,7 +334,7 @@ const SpaceActivities = (() => {
         SpaceAudio.playPop();
         visited.add(PLANETS[idx].id);
         updateView(true);
-        if (visited.size >= 3) {
+        if (visited.size >= badgeNeed) {
           ctxApi.awardBadge("solar");
         }
       });
@@ -288,6 +345,7 @@ const SpaceActivities = (() => {
 
   // ==================== 2. 白天和黑夜 ====================
   function renderDayNight(mount, ctxApi) {
+    const T = tier();
     let angle = 0;
     let triedDay = false;
     let triedNight = false;
@@ -337,13 +395,14 @@ const SpaceActivities = (() => {
           <div class="dn-controls-box">
             <div class="dn-status-pill" id="dn-status-pill">☀️ 明亮的白天</div>
             <p style="font-size:clamp(16px,1.8vw,22px);font-weight:700;line-height:1.4;color:#dce4ff;" id="dn-desc">
-              请拖动下方圆球转转地球，观察小熊猫转到背光面时的变化。
+              ${T === 1 ? "点一点大按钮，或者点一点画面，让地球转起来！白天小熊猫吃竹子，黑夜小熊猫睡觉觉。" : "请拖动下方圆球转转地球，观察小熊猫转到背光面时的变化。"}
             </p>
-            <input type="range" min="0" max="180" value="0" class="kid-slider" id="dn-slider" aria-label="旋转地球滑块" />
+            <input type="range" min="0" max="180" value="0" class="kid-slider" id="dn-slider" aria-label="旋转地球滑块" ${T === 1 ? 'style="display:none"' : ""} />
             <div class="dn-quick-btns">
               <button class="chunky-action-btn sun-btn" id="btn-go-day" type="button">☀️ 转到白天</button>
               <button class="chunky-action-btn night-btn" id="btn-go-night" type="button">🌙 转到黑夜</button>
             </div>
+            ${challengeHTML("daynight")}
           </div>
         </div>
       </div>
@@ -476,6 +535,8 @@ const SpaceActivities = (() => {
       },
     ];
 
+    const T = tier();
+    const needPhases = T === 1 ? 1 : 2; // 一级：看 1 种月相+跳高即可；二级：2 种月相+跳高
     let phaseIdx = 1;
     let phaseCount = 0;
     let jumpedMoon = false;
@@ -513,6 +574,7 @@ const SpaceActivities = (() => {
             <p class="zone-hint-text">
               分别点击左右两侧的宇航员，感受地球与月球引力的不同吧！
             </p>
+            ${challengeHTML("moon")}
           </div>
         </div>
       </div>
@@ -527,7 +589,7 @@ const SpaceActivities = (() => {
       const p = PHASES[phaseIdx];
       titleEl.textContent = p.title;
       svgBox.innerHTML = p.svg;
-      descEl.textContent = p.desc;
+      descEl.textContent = T === 1 ? PHASE_EASY[p.id] : p.desc;
       phaseBtns.forEach((b, i) => b.classList.toggle("active", i === phaseIdx));
       if (speakNow) {
         SpaceAudio.playSparkle(phaseIdx + 2);
@@ -540,7 +602,7 @@ const SpaceActivities = (() => {
         phaseIdx = Number(btn.dataset.idx);
         phaseCount++;
         renderPhase(true);
-        if (phaseCount >= 2 && jumpedMoon) ctxApi.awardBadge("moon");
+        if (phaseCount >= needPhases && jumpedMoon) ctxApi.awardBadge("moon");
       });
     });
 
@@ -549,7 +611,7 @@ const SpaceActivities = (() => {
       phaseCount++;
       ctxApi.burstParticles(e.clientX, e.clientY, 14);
       renderPhase(true);
-      if (phaseCount >= 2 && jumpedMoon) ctxApi.awardBadge("moon");
+      if (phaseCount >= needPhases && jumpedMoon) ctxApi.awardBadge("moon");
     });
 
     const jumperEarth = mount.querySelector("#jumper-earth");
@@ -571,7 +633,7 @@ const SpaceActivities = (() => {
       SpaceAudio.playBoing();
       ctxApi.burstParticles(e.clientX, e.clientY - 60, 16);
       SpaceAudio.speak("jump_moon");
-      if (phaseCount >= 1) ctxApi.awardBadge("moon");
+      if (phaseCount >= needPhases) ctxApi.awardBadge("moon");
     });
 
     renderPhase(false);
@@ -580,6 +642,7 @@ const SpaceActivities = (() => {
 
   // ==================== 4. 造火箭去太空 ====================
   function renderRocket(mount, ctxApi) {
+    const T = tier();
     const state = {
       noseColor: "#ff5e7e",
       bodyColor: "#ffffff",
@@ -589,11 +652,11 @@ const SpaceActivities = (() => {
     };
 
     mount.innerHTML = `
-      <div class="zone-panel">
+      <div class="zone-panel" data-tier="${T}">
         <div class="rocket-layout">
           <div class="rocket-pad" id="rocket-pad">
             <div class="countdown-banner" id="countdown-banner">
-              🛠️ 准备拼装小火箭
+              ${T === 1 ? "🛠️ 选颜色，拼出一支小火箭！" : "🛠️ 准备拼装小火箭"}
             </div>
             <div class="rocket-assembly" id="rocket-assembly"></div>
           </div>
@@ -635,6 +698,7 @@ const SpaceActivities = (() => {
                 ⛽ 点击注入推进能量
               </button>
             </div>
+            ${challengeHTML("rocket")}
           </div>
         </div>
       </div>
@@ -674,7 +738,7 @@ const SpaceActivities = (() => {
       if (state.launching) return;
 
       if (state.fuel < 100) {
-        state.fuel = Math.min(100, state.fuel + 35);
+        state.fuel = Math.min(100, state.fuel + (T === 1 ? 50 : 35)); // 一级点 2 下加满，二级 3 下
         if (state.fuel > 95) state.fuel = 100;
         fuelFill.style.width = `${state.fuel}%`;
         fuelText.textContent = `${state.fuel}%`;
@@ -747,6 +811,7 @@ const SpaceActivities = (() => {
 
   // ==================== 5. 星空动物园（星座连线） ====================
   function renderStars(mount, ctxApi) {
+    const T = tier();
     let currentConstIdx = 0;
     let litCount = 0;
 
@@ -759,6 +824,7 @@ const SpaceActivities = (() => {
           <div class="constellation-Pick-list">
             <h3 class="zone-sub-heading mint">✨ 点亮星星认识星座</h3>
             <p id="const-guide-text" class="zone-body-text"></p>
+            ${challengeHTML("stars")}
             <div class="const-cards-group">
               ${CONSTELLATIONS.map(
                 (c, i) => `
@@ -851,8 +917,9 @@ const SpaceActivities = (() => {
       svgEl.querySelectorAll(".star-node-target").forEach((node) => {
         node.addEventListener("click", (ev) => {
           const idx = Number(node.dataset.star);
-          if (idx === litCount || (litCount < total && idx > litCount)) {
-            litCount++;
+          if (idx >= litCount && litCount < total) {
+            // 一级（小班）：点中哪颗就连到哪颗，不必严格按顺序；二级：必须逐颗按顺序点亮
+            litCount = T === 1 ? idx + 1 : litCount + 1;
             SpaceAudio.playSparkle(litCount);
             ctxApi.burstParticles(ev.clientX, ev.clientY, 14);
             drawBoard();
@@ -872,7 +939,7 @@ const SpaceActivities = (() => {
       currentConstIdx = idx;
       litCount = 0;
       const c = CONSTELLATIONS[idx];
-      guideText.textContent = c.intro;
+      guideText.textContent = T === 1 ? CONST_EASY[c.id] : c.intro;
       cardBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
       drawBoard();
       if (speakIntro) {
