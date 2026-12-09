@@ -247,6 +247,7 @@ button:active {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 48px; /* 方案规格：顶栏功能键高 ≥48px */
   padding: 10px 20px;
   border-radius: 999px;
   background: linear-gradient(180deg, #ff7eb3 0%, #ff4f8b 100%);
@@ -321,6 +322,7 @@ button:active {
   align-items: center;
   justify-content: center;
   min-width: clamp(50px, 5vw, 72px);
+  min-height: 48px; /* 方案规格：顶栏功能键高 ≥48px */
   height: clamp(48px, 5.8vh, 64px);
   padding: 5px 10px;
   border-radius: 18px;
@@ -1145,6 +1147,334 @@ button:active {
   margin-top: 4px;
 }
 
+/* ================= 触控规格（方案调整项 ※） =================
+   主要操作按钮 ≥22mm×22mm；成组的主要操作按钮间距 ≥5mm；
+   顶栏功能键高 ≥48px、键间距 ≥8px（见 .kiosk-pill-btn / .kiosk-icon-btn / .topbar-right） */
+.giant-cta-btn,
+.chunky-action-btn,
+.planet-toy-btn,
+.secondary-kiosk-btn,
+.age-option {
+  min-width: 22mm;
+  min-height: 22mm;
+}
+
+.dn-quick-btns,
+.celebration-actions {
+  gap: 5mm;
+}
+
+/* 大班「小任务」挑战条 */
+.zone-challenge {
+  align-self: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 212, 71, 0.16);
+  border: 2px dashed rgba(255, 212, 71, 0.65);
+  color: #ffe98a;
+  font-size: clamp(14px, 1.6vw, 20px);
+  font-weight: 800;
+  text-align: center;
+}
+
+/* 一级（小班）火箭选色：每行只给 2 个选项，降低选择难度 */
+.zone-panel[data-tier="1"] .part-row .swatch-btn:last-of-type {
+  display: none;
+}
+
+/* ================= 家长角入口（顶栏） ================= */
+.kiosk-pill-btn.parent-btn {
+  background: linear-gradient(180deg, #8f7bff 0%, #6a4fe0 100%);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 5px 0 #3f2a96;
+}
+
+/* ================= 分龄选择屏（吸引屏之后） ================= */
+.age-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 86;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  background: radial-gradient(circle at 50% 40%, rgba(44, 28, 110, 0.94), rgba(9, 13, 36, 0.97));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.age-screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.age-card {
+  text-align: center;
+  padding: clamp(22px, 4vh, 44px) clamp(20px, 5vw, 56px);
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 3px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 2px 20px rgba(255, 255, 255, 0.15);
+  width: min(820px, 94vw);
+}
+
+.age-title {
+  font-size: clamp(26px, 4.5vw, 48px);
+  font-weight: 900;
+  margin-bottom: 10px;
+  text-shadow: 0 4px 0 #2b186b;
+}
+
+.age-subtitle {
+  font-size: clamp(15px, 2.2vw, 22px);
+  color: var(--text-soft);
+  font-weight: 700;
+  margin-bottom: clamp(18px, 3vh, 28px);
+}
+
+.age-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5mm;
+}
+
+.age-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px 10px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+  border: 3.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow: var(--shadow-chunky);
+  color: #fff;
+}
+
+.age-option[data-age="xiao"] { border-color: var(--accent-green); }
+.age-option[data-age="zhong"] { border-color: var(--accent-cyan); }
+.age-option[data-age="da"] { border-color: var(--accent-gold); }
+
+.age-emoji { font-size: clamp(38px, 5vw, 56px); }
+.age-name { font-size: clamp(22px, 3vw, 32px); font-weight: 900; }
+.age-ages { font-size: clamp(14px, 1.8vw, 19px); font-weight: 800; color: var(--accent-gold); }
+.age-desc { font-size: clamp(13px, 1.6vw, 17px); font-weight: 700; color: var(--text-soft); }
+
+.age-note {
+  margin-top: clamp(14px, 2.4vh, 22px);
+  font-size: clamp(13px, 1.6vw, 17px);
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+/* ================= 家长角弹窗 ================= */
+.parent-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  padding: 16px;
+  background: rgba(8, 11, 32, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.parent-box {
+  width: min(880px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(20px, 3.5vh, 34px) clamp(18px, 3.5vw, 36px);
+  border-radius: 34px;
+  background: linear-gradient(180deg, #2e1f7a, #171242);
+  border: 4px solid var(--accent-cyan);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.parent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.parent-head h2 {
+  font-size: clamp(22px, 3.4vw, 34px);
+  color: #fff;
+}
+
+.kiosk-icon-btn.parent-x {
+  flex-shrink: 0;
+  min-width: 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+
+.parent-intro {
+  font-size: clamp(14px, 1.8vw, 18px);
+  line-height: 1.55;
+  color: var(--text-soft);
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.parent-meta {
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgba(71, 229, 255, 0.1);
+  border: 2px solid rgba(71, 229, 255, 0.35);
+  margin-bottom: 16px;
+}
+
+.parent-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.parent-meta-label { font-weight: 900; color: var(--accent-cyan); font-size: clamp(15px, 1.9vw, 19px); }
+.parent-meta-value { font-weight: 900; font-size: clamp(15px, 1.9vw, 19px); }
+
+.secondary-kiosk-btn.parent-reselect {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 18px;
+  font-size: clamp(14px, 1.7vw, 17px);
+}
+
+.parent-meta-note {
+  font-size: clamp(13px, 1.6vw, 16px);
+  line-height: 1.55;
+  color: var(--text-soft);
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.parent-zone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.parent-zone-card {
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-left: 8px solid var(--zone, #fff);
+  text-align: left;
+}
+
+.parent-zone-card h3 {
+  font-size: clamp(17px, 2.2vw, 22px);
+  margin-bottom: 6px;
+}
+
+.pz-knowledge {
+  font-size: clamp(14px, 1.7vw, 17px);
+  line-height: 1.55;
+  color: #f4f7ff;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.pz-tips {
+  list-style: none;
+}
+
+.pz-tips li {
+  font-size: clamp(13px, 1.6vw, 16px);
+  line-height: 1.55;
+  color: var(--text-soft);
+  font-weight: 700;
+  padding-left: 16px;
+  position: relative;
+}
+
+.pz-tips li::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--accent-gold);
+}
+
+.parent-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+/* ================= 用眼健康休息提示（全局弹窗层） ================= */
+.rest-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  padding: 20px;
+  background: rgba(8, 11, 32, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rest-box {
+  text-align: center;
+  padding: clamp(24px, 4vh, 40px) clamp(20px, 4vw, 48px);
+  border-radius: 34px;
+  background: linear-gradient(180deg, #14424f, #10243d);
+  border: 4px solid var(--accent-green);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  width: min(620px, 92vw);
+  animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rest-mascot {
+  width: clamp(96px, 14vw, 132px);
+  height: clamp(96px, 14vw, 132px);
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6ef2ff, #3867d6);
+  border: 4px solid #fff;
+  box-shadow: 0 0 22px rgba(110, 242, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: mascotTalk 0.6s ease-in-out infinite alternate;
+}
+
+.rest-mascot svg {
+  width: 90%;
+  height: 90%;
+}
+
+.rest-box h2 {
+  font-size: clamp(24px, 4vw, 40px);
+  color: var(--accent-green);
+  margin-bottom: 10px;
+}
+
+.rest-box p {
+  font-size: clamp(16px, 2.2vw, 23px);
+  line-height: 1.5;
+  color: var(--text-soft);
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
 /* ================= 毕业庆典弹窗 ================= */
 .celebration-modal {
   position: fixed;
@@ -1317,7 +1647,9 @@ button:active {
 
   .topbar-right {
     order: 2;
-    gap: 6px;
+    gap: 8px; /* 方案规格：顶栏键间距 ≥8px */
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .badge-tray {
@@ -1347,8 +1679,8 @@ button:active {
   }
 
   .kiosk-icon-btn {
-    min-width: 44px;
-    height: 42px;
+    min-width: 48px;
+    height: 48px; /* 方案规格：顶栏功能键高 ≥48px，手机端同样执行 */
     padding: 3px 6px;
     border-radius: 13px;
     font-size: 15px;
@@ -1375,6 +1707,29 @@ button:active {
     width: 100%;
     padding: 15px 18px;
     font-size: 20px;
+  }
+
+  /* 手机端分龄卡片 */
+  .age-card {
+    padding: 20px 14px;
+    border-radius: 28px;
+  }
+
+  .age-options {
+    gap: 10px;
+  }
+
+  .age-option {
+    padding: 12px 4px;
+    border-radius: 22px;
+  }
+
+  .age-emoji { font-size: 34px; }
+  .age-name { font-size: 20px; }
+
+  .parent-box {
+    padding: 16px 14px;
+    border-radius: 24px;
   }
 
   /* 手机大厅：2列对称网格 + 第5张横版宽卡片，一屏尽览5大展区 */
@@ -1729,7 +2084,7 @@ button:active {
   }
 
   .kiosk-topbar {
-    min-height: 42px;
+    min-height: 48px;
     flex-wrap: nowrap;
   }
 
@@ -1751,8 +2106,8 @@ button:active {
   }
 
   .kiosk-icon-btn {
-    min-width: 42px;
-    height: 38px;
+    min-width: 48px;
+    height: 48px; /* 方案规格：顶栏功能键高 ≥48px，横屏紧凑模式同样执行 */
     padding: 2px 6px;
     border-radius: 11px;
     font-size: 14px;
@@ -1863,5 +2218,35 @@ button:active {
   .giant-cta-btn {
     padding: 10px 24px;
     font-size: 18px;
+  }
+
+  /* 横屏紧凑：分龄卡片压缩纵向占用 */
+  .age-card {
+    padding: 14px 24px;
+    border-radius: 24px;
+  }
+
+  .age-title {
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+
+  .age-subtitle {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .age-option {
+    padding: 8px 6px;
+    border-radius: 20px;
+  }
+
+  .age-emoji { font-size: 30px; }
+  .age-name { font-size: 19px; }
+  .age-note { margin-top: 8px; font-size: 12px; }
+
+  .parent-box {
+    max-height: 94vh;
+    padding: 14px 18px;
   }
 }
