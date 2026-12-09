@@ -40,6 +40,36 @@
     </div>
   </div>
 
+  <!-- 分龄选择屏（增补：吸引屏之后、大厅之前；选择存本地，按年龄给两级难度） -->
+  <div id="age-screen" class="age-screen" role="dialog" aria-modal="true" aria-label="选择年龄段">
+    <div class="age-card">
+      <div class="museum-tag">🌱 先选一选年龄</div>
+      <h2 class="age-title">小朋友，你上哪个班呀？</h2>
+      <p class="age-subtitle">请爸爸妈妈帮忙选一选，星宝会讲适合你的故事、安排刚刚好的小游戏。</p>
+      <div class="age-options">
+        <button class="age-option" data-age="xiao" type="button">
+          <span class="age-emoji">🌱</span>
+          <span class="age-name">小班</span>
+          <span class="age-ages">3–4 岁</span>
+          <span class="age-desc">慢慢听故事</span>
+        </button>
+        <button class="age-option" data-age="zhong" type="button">
+          <span class="age-emoji">🌿</span>
+          <span class="age-name">中班</span>
+          <span class="age-ages">4–5 岁</span>
+          <span class="age-desc">边玩边发现</span>
+        </button>
+        <button class="age-option" data-age="da" type="button">
+          <span class="age-emoji">🌳</span>
+          <span class="age-name">大班</span>
+          <span class="age-ages">5–6 岁</span>
+          <span class="age-desc">挑战小任务</span>
+        </button>
+      </div>
+      <p class="age-note">选好后会记住这次选择；想换年龄，在顶栏「家长角」里重新选。</p>
+    </div>
+  </div>
+
   <!-- 主应用容器 -->
   <div id="app-shell" class="app-shell">
     <!-- 顶部科技馆展项导航栏 -->
@@ -68,6 +98,10 @@
       </div>
 
       <div class="topbar-right">
+        <button id="btn-parent-corner" class="kiosk-pill-btn parent-btn" type="button" title="家长角：陪玩提示与知识点说明">
+          <span class="btn-emoji">👨‍👩‍👧</span>
+          <span class="btn-label">家长角</span>
+        </button>
         <button id="btn-replay-voice" class="kiosk-icon-btn" type="button" title="再听一遍语音讲解">
           <span>🔊</span>
           <span class="mini-label">重播</span>
@@ -152,6 +186,102 @@
     </footer>
   </div>
 
+  <!-- 家长角（增补：顶栏入口，不进入儿童主流程）每展区陪玩提示与知识点说明 -->
+  <div id="parent-modal" class="parent-modal hidden" role="dialog" aria-modal="true" aria-label="家长角">
+    <div class="parent-box">
+      <div class="parent-head">
+        <h2>👨‍👩‍👧 家长角 · 陪玩指南</h2>
+        <button id="btn-parent-close" class="kiosk-icon-btn parent-x" type="button" aria-label="关闭家长角">
+          <span>✕</span>
+        </button>
+      </div>
+      <p class="parent-intro">
+        摸摸科学岛为 3–6 岁幼儿设计：全程语音讲解、无广告无付费入口。每个展区只讲透 1 个知识点，
+        下面是每个展区的知识点说明与陪玩提示，陪孩子玩时可以照着聊。
+      </p>
+      <div class="parent-meta">
+        <div class="parent-meta-row">
+          <span class="parent-meta-label">当前年龄段</span>
+          <span class="parent-meta-value" id="parent-age-label">尚未选择</span>
+          <button id="btn-parent-reselect" class="secondary-kiosk-btn parent-reselect" type="button">重新选择年龄段</button>
+        </div>
+        <p class="parent-meta-note">
+          分龄分级：小班（3–4 岁）讲解更短、操作更简单；中班（4–5 岁）与大班（5–6 岁）讲解更完整，
+          大班另有「小任务」挑战。语音沿用同一套录音，分级主要体现在屏幕文字深度与互动复杂度上。
+        </p>
+        <p class="parent-meta-note">
+          用眼健康：连续使用满 15 分钟，星宝会弹出休息提示，建议陪孩子看看远方、活动一下再继续。
+        </p>
+      </div>
+
+      <div class="parent-zone-list">
+        <article class="parent-zone-card" style="--zone:#ffb347">
+          <h3>🪐 星球游乐园</h3>
+          <p class="pz-knowledge"><strong>知识点：</strong>太阳与八大行星的名称和最显著的特征——一星一特征（水星跑得最快、金星最亮、木星最大、土星有光环……）。</p>
+          <ul class="pz-tips">
+            <li>陪玩：让孩子点一点星球，猜猜它是谁，再听它「自己介绍」。</li>
+            <li>可以问：「哪颗星星个头最大？」「你最喜欢哪一颗，为什么？」</li>
+            <li>点绿色互动按钮有小惊喜，聊一聊这个特征在生活里像什么。</li>
+          </ul>
+        </article>
+
+        <article class="parent-zone-card" style="--zone:#47e5ff">
+          <h3>🌗 白天和黑夜</h3>
+          <p class="pz-knowledge"><strong>知识点：</strong>昼夜交替是地球自转的结果——面向太阳的一面是白天，背对太阳的一面是黑夜（核心知识点二）。</p>
+          <ul class="pz-tips">
+            <li>陪玩：一起拖动大滑块转地球，转到黑夜时学小熊猫「睡觉」，转到白天时「起床」。</li>
+            <li>可以问：「太阳下山以后，我们家里会做什么？」联系孩子的真实作息。</li>
+            <li>大班可挑战：不用按钮，自己慢慢拖滑块把白天变成黑夜。</li>
+          </ul>
+        </article>
+
+        <article class="parent-zone-card" style="--zone:#ffe66d">
+          <h3>🌙 月亮变变变</h3>
+          <p class="pz-knowledge"><strong>知识点：</strong>月相变化——新月、峨眉月、上弦月、满月是月亮被太阳照亮的部分不同造成的；月球引力只有地球的约六分之一，所以跳得更高。</p>
+          <ul class="pz-tips">
+            <li>陪玩：点四个月相按钮排一排顺序，晚上到窗边找一找今晚的月亮是哪一种。</li>
+            <li>可以问：「月亮为什么有时弯弯、有时圆圆？」先听孩子猜，再一起看讲解。</li>
+            <li>跳高游戏后聊一聊：「为什么在月球上能跳那么高？」</li>
+          </ul>
+        </article>
+
+        <article class="parent-zone-card" style="--zone:#ff6b9d">
+          <h3>🚀 造火箭去太空</h3>
+          <p class="pz-knowledge"><strong>知识点：</strong>火箭的基本结构（箭头、箭身、尾翼）与发射流程——组装、加注燃料、倒计时点火。</p>
+          <ul class="pz-tips">
+            <li>陪玩：让孩子自己选颜色搭配，说说为什么选这个颜色。</li>
+            <li>倒计时时一起大声数「3、2、1」，练习数数与等待。</li>
+            <li>可以聊：宇航员的工作是什么？去太空要带什么？</li>
+          </ul>
+        </article>
+
+        <article class="parent-zone-card" style="--zone:#72efdd">
+          <h3>✨ 星空动物园</h3>
+          <p class="pz-knowledge"><strong>知识点：</strong>星座是星星组成的「图画」；北斗七星在大熊座里，顺着勺口可以找到指示方向的北极星。</p>
+          <ul class="pz-tips">
+            <li>陪玩：按金色光圈的顺序一颗一颗点亮，一起数点亮了几颗星。</li>
+            <li>可以问：「连好的星星像什么动物？」鼓励孩子自己想象新图案。</li>
+            <li>天气晴朗的夜晚，带孩子到户外试着找一找北斗七星。</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="parent-actions">
+        <button id="btn-parent-done" class="giant-cta-btn small" type="button">知道啦，回去陪玩 ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用眼健康休息提示（增补：全局弹窗层，连续使用 15 分钟后由星宝弹出） -->
+  <div id="rest-modal" class="rest-modal hidden" role="dialog" aria-modal="true" aria-label="休息提示">
+    <div class="rest-box">
+      <div class="rest-mascot" id="rest-mascot-wrap"></div>
+      <h2>小眼睛累啦，休息一下吧！</h2>
+      <p>和星宝一起看看远方、眨眨眼睛、扭扭小脖子。<br />休息好了，我们再继续太空探险！</p>
+      <button id="btn-rest-done" class="giant-cta-btn small" type="button">👀 我休息好啦</button>
+    </div>
+  </div>
+
   <!-- 集齐5枚勋章：小小宇航员毕业庆典弹窗 -->
   <div id="celebration-modal" class="celebration-modal hidden" role="dialog" aria-modal="true">
     <div class="celebration-box">
@@ -169,6 +299,7 @@
   <script src="js/audio.js"></script>
   <script src="js/planets-svg.js"></script>
   <script src="js/activities.js"></script>
+  <script src="js/family.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
